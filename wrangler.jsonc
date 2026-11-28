@@ -56,5 +56,40 @@
       "!/favicon.ico",
       "!/theme-init.js"
     ]
+  },
+  "env": {
+    "testnet": {
+      "name": "onpeer-testnet",
+      "vars": {
+        "ARC_NETWORK": "testnet",
+        "VITE_ARC_NETWORK": "testnet",
+        "VITE_P2P_ESCROW_ADDRESS": "0x7f661625bC08d72E156A206ee8D24022D7463350",
+        "VITE_P2P_DEPLOY_BLOCK": "74250625",
+        "VITE_P2P_EURC_ESCROW_ADDRESS": "0x26Ef2B69AC928457E348BeEd72Bf116dB81438B9",
+        "VITE_P2P_EURC_DEPLOY_BLOCK": "74250630",
+        "VITE_ARC_TESTNET_EURC_ADDRESS": "0x89B50855Aa3bE2F677cD6303Cec089B5F319D72a",
+        "DIDIT_MODE": "sandbox",
+        "PUBLIC_APP_URL": "https://testnet.onpeer.xyz",
+        "ONRAMP_API_BASE_URL": "https://api-test.circle.com",
+        "ONRAMP_WIDGET_BASE_URL": "https://onramp-sandbox.arc.io",
+        "VITE_ONRAMP_WIDGET_BASE_URL": "https://onramp-sandbox.arc.io",
+        "ONRAMP_REFERRER_DOMAIN": "testnet.onpeer.xyz"
+      },
+      "hyperdrive": [
+        {
+          "binding": "HYPERDRIVE",
+          "id": "29784572f5b142fbaec583da0f7d131f"
+        }
+      ],
+      "kv_namespaces": [
+        {
+          "binding": "AI_SETTINGS_KV",
+          "id": "87e9c110ebe247f784a9db6e83858216"
+        }
+      ],
+      "triggers": {
+        "crons": ["*/5 * * * *"]
+      }
+    }
   }
 }

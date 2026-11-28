@@ -110,5 +110,5 @@ Priya in India wants USDC. Sam has 100 USDC and wants rupees. The numbers below 
 
 - **It cannot check local payments.** Whether money arrived is decided by the seller, or by the arbiter in a dispute.
 - **Server-side envelope encryption (Mode 2) protects against outsiders, not the operator.** When `sealedEnabled` is on, payment details, chat, and evidence are encrypted with per-record AES-256-GCM keys wrapped by a server-held master key, and only the `keccak256` commitment is written onchain. This blocks public blockchain scraping and raw database leaks, but the operator could technically decrypt stored records (see `/privacy`). True end-to-end browser encryption (`detailsMode 1`) is a future phase.
-- **Sandbox KYC only on testnet.** Identity verification currently uses Didit Sandbox ("Test KYC") with synthetic test scenarios; real identity documents require legal review before mainnet launch.
-- **It is a testnet demo** on Arc Testnet with test USDC. Check your country's rules on crypto trading before anyone uses it with real money.
+- **Live KYC on Mainnet / Sandbox on Testnet:** Production (`app.onpeer.xyz`) uses live Didit ID + Liveness verification; `testnet.onpeer.xyz` uses Didit Sandbox scenarios for testing.
+- **Arc Mainnet (`app.onpeer.xyz`) uses real USDC & EURC; Arc Testnet (`testnet.onpeer.xyz`) uses test tokens.** Check your country's rules on digital asset trading before transacting with real funds.

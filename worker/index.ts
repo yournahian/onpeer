@@ -1,6 +1,6 @@
 import { formatEther, isAddress, verifyMessage } from 'viem'
-import { getSystemPrompt, getTools } from '../server/agent'
-import type { ProviderId, SavedSettings } from '../server/settings'
+import { getSystemPrompt, getTools } from './agent'
+import type { ProviderId, SavedSettings } from './settings'
 import {
   AuthConfigError,
   getSession,

@@ -1,16 +1,16 @@
 # OnPeer architecture
 
-OnPeer is a React + Vite app on **Arc Testnet** (chain id 5042002, USDC is the gas token and the ERC-20 at `0x3600000000000000000000000000000000000000`, 6 decimals). It has four product areas that share one wallet connection, one theme and one shell:
+OnPeer is a React + Vite + Cloudflare Worker app live on **Arc Mainnet** (chain id `5042`, USDC is the native gas token and the ERC-20 at `0x3600000000000000000000000000000000000000`, 6 decimals), with a Testnet sandbox on **Arc Testnet** (`5042002`). It has four core product areas sharing one wallet connection, one theme, and one shell:
 
 | Area | Route | What it is | Where the logic lives |
 |---|---|---|---|
-| P2P | `/p2p` | Escrow marketplace for USDC against 8 South Asian currencies (plus direct cash-out via `?mode=sell`) | `contracts/P2PEscrow.sol` + `src/pages/P2P.tsx` and friends |
-| Buy USDC | `/buy` | Hosted Circle Onramp sandbox widget (dummy data only, no real money) | `worker/onramp.ts` + `src/pages/Buy.tsx` + `src/components/BuyUsdcPanel.tsx` |
-| Swap | `/swap` | USDC <-> EURC on Arc Testnet | Circle App Kit, `src/pages/Swap.tsx`, `src/hooks/useSwapFlow.ts` |
-| Bridge | `/bridge` | USDC across 7 testnets (CCTP) | Circle App Kit, `src/pages/Bridge.tsx`, `src/hooks/useBridgeFlow.ts` |
-| Assistant | `/assistant` + floating panel | Chat that finds ads and prepares swaps, bridges, P2P trades, `/buy`, and P2P sell cash-out | `worker/index.ts` (AI proxy, IP rate-limited) + `src/agent/*` + `src/components/chat/*` |
-| Admin | `/admin` | Owner and arbiter console: disputes, filings, job health, accounts, controls, AI provider | `src/pages/Admin.tsx`, `src/components/admin/*` |
-| Privacy | `/privacy` | Encryption trust disclosure, Didit sandbox notice, Circle Onramp notice, retention schedule | `src/pages/Privacy.tsx` |
+| P2P | `/p2p` | Non-custodial USDC & EURC escrow marketplace against 8 South Asian currencies | `contracts/P2PEscrow.sol` (v2.3) + `src/pages/P2P.tsx` |
+| Swap | `/swap` | USDC <-> EURC on-chain swaps (AchSwap on Mainnet, Circle App Kit on Testnet) | `worker/achswap.ts`, `src/pages/Swap.tsx`, `src/hooks/useSwapFlow.ts` |
+| Bridge | `/bridge` | USDC across 7 EVM chains (Circle CCTP v2) + EURC via CCTPx | Circle App Kit, `src/pages/Bridge.tsx`, `src/hooks/useBridgeFlow.ts` |
+| Assistant | `/assistant` + floating panel | End-to-end in-chat P2P trading, ad posting, settlement, swaps, bridges & account tools | `worker/index.ts` + `worker/agent.ts` + `src/agent/*` + `src/components/chat/*` |
+| Docs | `/docs` (`docs.onpeer.xyz`) | Protocol documentation, verified contract registry & 6-stage roadmap | `src/pages/Docs.tsx` |
+| Admin | `/admin` | Owner/arbiter console: disputes, analytics, filings, job health, accounts, controls, AI provider | `src/pages/Admin.tsx`, `src/components/admin/*` |
+| Privacy | `/privacy` | Encryption trust disclosure, Didit KYC notice, retention schedule | `src/pages/Privacy.tsx` |
 
 ### Phase 2 Backend (`worker/` + Supabase Postgres via Hyperdrive)
 
@@ -53,7 +53,7 @@ Environment variables (names only):
 
 ## P2P
 
-### Contract (`contracts/P2PEscrow.sol`, OpenZeppelin v5, v2.1)
+### Contract (`contracts/P2PEscrow.sol`, OpenZeppelin v5, v2.3)
 Holds USDC only. Flat per-ad listing fee (`listingFee`, default `0.05 USDC`, owner-configurable up to `0.50 USDC`; refreshes, orders, disputes and chat are free; 0% trade fee), not upgradeable. Roles: **owner** (pause, set listing fee & `feeRecipient`, set `verifier` & `kycRequired`, set primary/backup arbiter, currency allowlist, Phase 2 privacy switches; `renounceOwnership` is disabled), **verifier** (sets/revokes onchain KYC level + expiry only; can never move funds), **arbiter** (takes cases & rules on disputes from Paid >= 15m or Disputed, can restrict accounts or waive dispute limits), and **backupArbiter** (can act once 7 days have passed since `disputedAt` or `paidAt`).
 
 Ad: `maker, side (Sell=0|Buy=1), currency (bytes3), paused, closed, createdAt, paymentMask, windowMinutes, priceE6, min/max/available/initialAmount (USDC 6dp), details, minTakerCompleted, merchantAd, expiresAt, detailsMode (0=plain|1=handshake|2=autoReveal), detailsHash`.
@@ -70,7 +70,7 @@ Flow:
 Safety rules: taker open-order cap 5; tiered per-order caps (`0` trades: 200 USDC; `1..4` or Merchant: 500 USDC; `5..19` & age >= 7d: 2,000 USDC; `>= 20` & age >= 14d: uncapped; Level-2 KYC lifts trade tier by +1); ad can require `minTakerCompleted`; 3 buyer-taker Pending cancels/expiries in 24h => 24h cooldown (Buy-ad expiries pause the ad instead of striking the maker); lost-dispute auto-restriction (`disputesLost + concessions / 2 >= limit`, where `limit` is 1 if <3 completed, else 2, waivable via `setDisputeWaiver` and cleared when a new loss threshold is crossed), `setRestricted`, `totalDebt > 0`, or `kycRequired` unverified blocks new ads/orders (exits, settlements, withdrawals and `collectFees` still work); completion stats only count Completed orders >= 10 USDC and once per distinct pair; merchant margin (>= 100 USDC => Merchant badge, 7-day withdrawal delay, blocked while orders are open); `pause()` stops only `createAd`/`openOrder`; failed USDC payouts (blocklist) are credited to `claimable` and pulled with `withdrawClaimable`.
 Views used by the UI: `getAds(offset,limit)`, `getOrders`, `getOrder`, `getAccount`, `getDebts`, `orderCap`, `computeBond`, `isDisputeLimitReached`, `disputeLimitWaived`, `getUserOrderIds`, `adCount`, `orderCount`, `arbiter`, `backupArbiter`, `owner`, `verifier`, `verification`, `isVerified`, `kycRequired`, `listingFee`, `feeRecipient`, `feesAccrued`, `paused`, `sealedEnabled`, `payerProofRequired`, `claimable`.
 
-Tests: `contracts/test/P2PEscrow.*.t.sol` (unit, fuzz, invariants; mock USDC with a block list). Deployed copy on Arc Testnet: **v2.1** `0xf719ebbc5080aee09e38909764b897e0bf01a9b0` at block `72902228` (deprecated: v2.0 `0x22f28c481f2842c5a68028944a4f3fa7ebdf58de` at block `72788405`, v1 `0x271b519275380f60fa100d0cff101800893a8fa0`); metadata in `contracts/contract-metadata/P2PEscrow.json`. After changing the contract: `forge build`, regenerate `src/abi/p2pEscrow.ts` (`as const` ABI), redeploy, update the two `VITE_P2P_*` variables, restart Vite.
+Tests: `contracts/test/P2PEscrow.*.t.sol` (unit, fuzz, invariants; mock USDC with a block list). Deployed **v2.3** contracts on **Arc Mainnet (5042)** (verified Exact Match on ArcScan): USDC `0xC073b1A5ac4004fD82cAc6BDA5548FFc5E5cB97e`, EURC `0xd0dca77625992d3851748B365Ace63803c5d1759`, `P2PEscrowDebtLib` `0x3a00ccA2AE0dA3E9c45B49A166b60b4527475552` (block `33297066`). **Arc Testnet (5042002)** v2.3: USDC `0x7f661625bC08d72E156A206ee8D24022D7463350` (block `74250625`), EURC `0x26Ef2B69AC928457E348BeEd72Bf116dB81438B9` (block `74250630`). After changing the contract: `forge build`, regenerate `src/abi/p2pEscrow.ts` (`as const` ABI), redeploy, update `wrangler.jsonc`, and restart dev.
 
 ### Frontend map
 - Reads: `src/hooks/useEscrow.ts` (`useAds`, `useOrders`, `useOrder`, `useAccounts`, balances, `useOrderMessages` via `getLogs` from the deploy block). The lists read the newest 200 ads/orders directly; no indexer.

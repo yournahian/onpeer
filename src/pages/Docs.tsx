@@ -207,15 +207,13 @@ export async function fetchOrderSummary(escrow: \`0x\${string}\`, orderId: bigin
         id: 'crypto-assets',
         title: 'Supported Cryptocurrencies',
         paragraphs: [
-          'OnPeer supports Circle-backed stablecoins across P2P Escrow, Swap, and Cross-Chain Bridge. Each asset uses its canonical ERC-20 decimal precision on Arc Testnet:',
+          'OnPeer supports Circle-backed stablecoins across P2P Escrow, Swap, and Cross-Chain Bridge on Arc Mainnet (5042). Each asset uses its canonical ERC-20 decimal precision:',
         ],
         table: {
           headers: ['Asset', 'Name', 'Decimals', 'P2P Escrow', 'Swap', 'Bridge Protocol'],
           rows: [
-            ['USDC', 'USD Coin (Arc Native Gas + ERC-20)', '6', 'Live', 'Live', 'Circle CCTP v2 (7 Chains)'],
-            ['EURC', 'Euro Coin', '6', 'Live', 'Live', 'Circle CCTPx (EVM Routes)'],
-            ['cirBTC', 'Circle Wrapped Bitcoin', '8', 'Swap & Bridge', 'Live', 'Circle CCTPx (Sepolia ↔ Arc)'],
-            ['WETH', 'Wrapped Ether on Arc', '18', 'Swap & Bridge', 'Live', 'Circle CCTPx (Sepolia ↔ Arc)'],
+            ['USDC', 'USD Coin (Arc Native Gas + ERC-20)', '6', 'Live (v2.3)', 'Live', 'Circle CCTP v2 (7 Chains)'],
+            ['EURC', 'Euro Coin', '6', 'Live (v2.3)', 'Live', 'Circle CCTPx (EVM Routes)'],
           ],
         },
         callout: {
@@ -228,7 +226,7 @@ export async function fetchOrderSummary(escrow: \`0x\${string}\`, orderId: bigin
         id: 'fiat-corridors',
         title: 'South Asian Fiat Corridors',
         paragraphs: [
-          'All four crypto markets support 8 regional currencies with localized payment-method bitmasks enforced directly on-chain:',
+          'Both USDC and EURC escrow markets support 8 regional currencies with localized payment-method bitmasks enforced directly on-chain:',
         ],
         renderCustom: 'corridors',
       },
@@ -238,7 +236,7 @@ export async function fetchOrderSummary(escrow: \`0x\${string}\`, orderId: bigin
     slug: 'escrow-lifecycle',
     title: 'P2P Escrow Lifecycle',
     shortDescription: 'Step-by-step state machine for Sell ads, Buy ads, sealed payment details, late-payment grace windows, and fees.',
-    badge: 'v2.1',
+    badge: 'v2.3',
     category: 'P2P Marketplace',
     sections: [
       {
