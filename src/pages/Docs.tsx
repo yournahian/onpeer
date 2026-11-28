@@ -551,7 +551,7 @@ export const ASSET_ID_OFFSET = {
   {
     slug: 'roadmap',
     title: 'Product Roadmap',
-    shortDescription: 'From live Arc Mainnet P2P & in-chat AI execution to fully agentic commerce, deep Telegram integration, and native mobile apps.',
+    shortDescription: 'From live Arc Mainnet P2P & in-chat AI execution to deep Telegram integration, native mobile apps, and fully agentic commerce.',
     badge: '2026+',
     category: 'Architecture & Reference',
     sections: [
@@ -568,23 +568,10 @@ export const ASSET_ID_OFFSET = {
         ],
       },
       {
-        id: 'phase-2-agentic',
-        title: 'Phase 2 — Fully Agentic P2P, Swap & Bridge (Next)',
+        id: 'phase-2-telegram',
+        title: 'Phase 2 — Deep Telegram Integration (Next)',
         paragraphs: [
-          'We are opening OnPeer’s liquidity and settlement layer directly to external AI agents via Model Context Protocol (MCP) servers, structured agent APIs, and Circle Agent Wallets with user-defined spending policies.',
-          'Users and businesses will be able to let their own autonomous agents discover verified P2P liquidity, manage ad pricing, open escrow orders, swap USDC/EURC on Arc, and bridge cross-chain via Circle CCTP — without ever visiting the web interface.',
-        ],
-        callout: {
-          kind: 'tip',
-          title: 'Safe Guardrails for Autonomous Agents',
-          body: 'Agentic execution pairs on-chain spending limits (per-transaction, daily, and monthly USDC caps) with OnPeer’s verified-merchant and KYC-only orderbook filters, while off-chain fiat confirmation remains under explicit user control.',
-        },
-      },
-      {
-        id: 'phase-3-telegram',
-        title: 'Phase 3 — Deep Telegram Integration (Planned)',
-        paragraphs: [
-          'Building on our existing Telegram order-alert bot and Mini App helpers, Phase 3 delivers a full-featured Telegram Mini App and interactive bot commands so users can browse P2P markets, talk to the AI Assistant, and manage orders natively inside Telegram.',
+          'Building on our existing Telegram order-alert bot and Mini App helpers, Phase 2 delivers a full-featured Telegram Mini App and interactive bot commands so users can browse P2P markets, talk to the AI Assistant, and settle orders natively inside Telegram.',
         ],
         bullets: [
           'Native Telegram Mini App for P2P, Swap, Bridge, and AI Assistant.',
@@ -593,18 +580,36 @@ export const ASSET_ID_OFFSET = {
         ],
       },
       {
-        id: 'phase-4-mobile',
-        title: 'Phase 4 — Native Android & iOS Apps (Planned)',
+        id: 'phase-3-mobile',
+        title: 'Phase 3 — Native Android & iOS Apps (Planned)',
         paragraphs: [
           'Dedicated Android and iOS apps tailored for mobile-first South Asian traders — combining sub-second Arc finality, passkey/biometric self-custody wallets, and instant native push notifications for every P2P trade milestone.',
         ],
+        bullets: [
+          'Native Android and iOS mobile apps with unified wallet & theme experience.',
+          'Biometric and passkey self-custody signing with zero seed-phrase friction.',
+          'Instant push alerts for incoming orders, payments, releases, and disputes.',
+        ],
+      },
+      {
+        id: 'phase-4-agentic',
+        title: 'Phase 4 — Fully Agentic P2P, Swap & Bridge (Planned)',
+        paragraphs: [
+          'We are opening OnPeer’s liquidity and settlement layer directly to external AI agents via Model Context Protocol (MCP) servers, structured agent APIs, and Circle Agent Wallets with user-defined spending policies.',
+          'Users and businesses will be able to let their own autonomous agents discover verified P2P liquidity, manage ad pricing, open escrow orders, swap USDC/EURC on Arc, and bridge cross-chain via Circle CCTP — without ever visiting the website.',
+        ],
+        callout: {
+          kind: 'tip',
+          title: 'Safe Guardrails for Autonomous Agents',
+          body: 'Agentic execution pairs on-chain spending limits (per-transaction, daily, and monthly USDC caps) with OnPeer’s verified-merchant and KYC-only orderbook filters, while off-chain fiat confirmation remains under explicit user control.',
+        },
         table: {
           headers: ['Phase', 'Milestone', 'Status'],
           rows: [
             ['Phase 1', 'Arc Mainnet P2P v2.3, Swap, CCTP/CCTPx Bridge & In-Chat AI', 'Live'],
-            ['Phase 2', 'Fully Agentic P2P, Swap & Bridge (MCP + Circle Agent Wallets)', 'In Progress'],
-            ['Phase 3', 'Deep Telegram Mini App & Bot Trading Suite', 'Planned'],
-            ['Phase 4', 'Native Android & iOS Mobile Applications', 'Planned'],
+            ['Phase 2', 'Deep Telegram Integration (Mini App + Bot)', 'Next'],
+            ['Phase 3', 'Native Android & iOS Mobile Applications', 'Planned'],
+            ['Phase 4', 'Fully Agentic P2P, Swap & Bridge (MCP + Circle Agent Wallets)', 'Planned'],
           ],
         },
       },
