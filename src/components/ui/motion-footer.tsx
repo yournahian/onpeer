@@ -223,9 +223,8 @@ export function CinematicFooter() {
         className="cinematic-footer-wrapper fixed bottom-0 left-0 flex h-dvh min-h-[640px] w-full flex-col justify-between overflow-hidden"
         style={{ backgroundColor: 'var(--bg)', color: 'var(--ink)' }}
       >
-        {/* Ambient OnPeer Orange Aurora & Grid Background */}
+        {/* Ambient OnPeer Orange Aurora Background */}
         <div className="footer-aurora animate-footer-breathe pointer-events-none absolute left-1/2 top-1/2 z-0 h-[58vh] w-[82vw] -translate-x-1/2 -translate-y-1/2 rounded-[50%] blur-[80px]" />
-        <div className="footer-bg-grid pointer-events-none absolute inset-0 z-0" />
 
         {/* Giant background brand watermark */}
         <div

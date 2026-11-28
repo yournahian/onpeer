@@ -67,13 +67,7 @@ export function Countries() {
         </h2>
       </Reveal>
 
-      <div
-        className="marquee-wrap relative -my-10 mt-10 overflow-x-clip py-12"
-        style={{
-          WebkitMaskImage: 'linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent)',
-          maskImage: 'linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent)',
-        }}
-      >
+      <div className="marquee-wrap relative left-1/2 -my-10 mt-10 w-screen -translate-x-1/2 overflow-x-clip py-12">
         <ul className="marquee">
           {row.map((c, idx) => {
             const providers = COUNTRY_PROVIDERS[c.code] ?? []

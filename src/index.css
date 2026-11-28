@@ -978,8 +978,8 @@ select option {
   font-weight: 700;
   letter-spacing: -0.02em;
   color: transparent;
-  -webkit-text-stroke: 1px var(--footer-watermark-stroke);
-  background: linear-gradient(180deg, var(--footer-watermark-top) 0%, transparent 68%);
+  -webkit-text-stroke: 1px rgba(255, 138, 61, 0.16);
+  background: linear-gradient(180deg, rgba(255, 138, 61, 0.15) 0%, rgba(255, 90, 0, 0.04) 52%, transparent 80%);
   -webkit-background-clip: text;
   background-clip: text;
 }

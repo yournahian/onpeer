@@ -579,7 +579,7 @@ export function HowItWorks() {
         <div className="mt-10 grid items-start gap-10 lg:grid-cols-[1.15fr_0.85fr]">
           {/* Stacking card deck */}
           <motion.ol
-            className="relative -mx-4 overflow-hidden px-4 py-0.5"
+            className="relative overflow-hidden py-0.5"
             style={{ height: deckHeight }}
           >
             {STEPS.map((s, i) => (

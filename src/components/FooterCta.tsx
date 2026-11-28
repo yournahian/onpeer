@@ -33,7 +33,7 @@ export function FooterCta() {
         }
       />
 
-      <div className="relative z-10 mx-auto flex min-h-[580px] w-full max-w-7xl flex-col justify-center px-5 py-14 sm:min-h-[650px] sm:px-8 sm:py-16 lg:px-12">
+      <div className="relative z-10 mx-auto flex min-h-[580px] w-full flex-col justify-center px-4 py-14 sm:min-h-[650px] sm:px-8 sm:py-16 lg:px-16 xl:px-[153px]">
         <Reveal className="relative z-20 w-full max-w-xl">
           <h2
             className="display text-center font-bold leading-[0.96] tracking-tight text-white lg:text-left"

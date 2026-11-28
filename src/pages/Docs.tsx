@@ -551,13 +551,13 @@ export const ASSET_ID_OFFSET = {
   {
     slug: 'roadmap',
     title: 'Product Roadmap',
-    shortDescription: 'From live Arc Mainnet P2P & in-chat AI execution to deep Telegram integration, native mobile apps, and fully agentic commerce.',
-    badge: '2026+',
+    shortDescription: '6 stages from live Arc Mainnet P2P & in-chat AI to Postgres indexing, Telegram Mini App, passkey wallets, mobile apps, and agentic x402 commerce.',
+    badge: '6 Stages',
     category: 'Architecture & Reference',
     sections: [
       {
-        id: 'phase-1-live',
-        title: 'Phase 1 — Arc Mainnet & In-Chat AI (Live)',
+        id: 'stage-1-live',
+        title: 'Stage 1 — Arc Mainnet & In-Chat AI (Live)',
         paragraphs: [
           'OnPeer is live on Arc Mainnet (Chain ID: 5042) with Exact-Match verified P2PEscrow v2.3 contracts for USDC and EURC across 8 South Asian fiat corridors, on-chain stablecoin swaps, Circle CCTP v2 & CCTPx bridging, and full end-to-end execution inside our non-custodial AI Trading Assistant.',
         ],
@@ -568,48 +568,67 @@ export const ASSET_ID_OFFSET = {
         ],
       },
       {
-        id: 'phase-2-telegram',
-        title: 'Phase 2 — Deep Telegram Integration (Next)',
+        id: 'stage-2-indexer',
+        title: 'Stage 2 — Chain Indexer & Pro UX (Next)',
         paragraphs: [
-          'Building on our existing Telegram order-alert bot and Mini App helpers, Phase 2 delivers a full-featured Telegram Mini App and interactive bot commands so users can browse P2P markets, talk to the AI Assistant, and settle orders natively inside Telegram.',
+          'Moving live adbooks, order histories, and P&L queries onto an automated Postgres chain indexer eliminates public RPC rate-limit bottlenecks and enables millisecond market loads.',
         ],
         bullets: [
-          'Native Telegram Mini App for P2P, Swap, Bridge, and AI Assistant.',
-          'Interactive bot commands (/p2p, /swap, /orders, /alerts) with instant push notifications.',
-          'Seamless wallet linking and encrypted order alerts directly in Telegram chat.',
+          'Automated Arc Mainnet event indexer into Supabase Postgres (zero extra Cloudflare quota pressure).',
+          'Best-Price & vs-P2P-Average badges on marketplace ads for instant rate transparency.',
+          'Merchant Analytics Dashboard, shareable PDF trade receipts, and user referral rewards.',
         ],
       },
       {
-        id: 'phase-3-mobile',
-        title: 'Phase 3 — Native Android & iOS Apps (Planned)',
+        id: 'stage-3-telegram',
+        title: 'Stage 3 — Deep Telegram Integration (Upcoming)',
         paragraphs: [
-          'Dedicated Android and iOS apps tailored for mobile-first South Asian traders — combining sub-second Arc finality, passkey/biometric self-custody wallets, and instant native push notifications for every P2P trade milestone.',
+          'Expanding our existing Telegram order-alert bot into a complete Telegram Mini App and interactive bot command suite so users can browse P2P markets, chat with our AI Assistant, and settle orders natively inside Telegram.',
         ],
         bullets: [
-          'Native Android and iOS mobile apps with unified wallet & theme experience.',
-          'Biometric and passkey self-custody signing with zero seed-phrase friction.',
-          'Instant push alerts for incoming orders, payments, releases, and disputes.',
+          'Full Telegram Mini App for P2P, Swap, Bridge, and AI Assistant.',
+          'Interactive bot commands (/p2p, /swap, /orders, /alerts) with instant payment & release notifications.',
         ],
       },
       {
-        id: 'phase-4-agentic',
-        title: 'Phase 4 — Fully Agentic P2P, Swap & Bridge (Planned)',
+        id: 'stage-4-passkey-gateway',
+        title: 'Stage 4 — Wallet-Free Passkeys & Circle Gateway (Upcoming)',
         paragraphs: [
-          'We are opening OnPeer’s liquidity and settlement layer directly to external AI agents via Model Context Protocol (MCP) servers, structured agent APIs, and Circle Agent Wallets with user-defined spending policies.',
-          'Users and businesses will be able to let their own autonomous agents discover verified P2P liquidity, manage ad pricing, open escrow orders, swap USDC/EURC on Arc, and bridge cross-chain via Circle CCTP — without ever visiting the website.',
+          'Removing Web3 onboarding friction for everyday South Asian users with passkey/social non-custodial wallets while unlocking instant cross-chain liquidity for P2P merchants via Circle Gateway.',
         ],
-        callout: {
-          kind: 'tip',
-          title: 'Safe Guardrails for Autonomous Agents',
-          body: 'Agentic execution pairs on-chain spending limits (per-transaction, daily, and monthly USDC caps) with OnPeer’s verified-merchant and KYC-only orderbook filters, while off-chain fiat confirmation remains under explicit user control.',
-        },
+        bullets: [
+          'Wallet-free onboarding via Circle Modular (Passkey/WebAuthn) and User-Controlled MPC wallets (100% non-custodial).',
+          'Circle Gateway Unified Balance for <500ms merchant USDC liquidity from Ethereum, Base, Arbitrum, and more.',
+          'Simple 1-click USDC/EURC Send flow powered by Circle App Kit.',
+        ],
+      },
+      {
+        id: 'stage-5-mobile',
+        title: 'Stage 5 — Native Android & iOS Apps (Planned)',
+        paragraphs: [
+          'Dedicated Android and iOS apps built for mobile-first South Asian traders — pairing sub-second Arc finality with biometric self-custody signing and real-time native push alerts.',
+        ],
+      },
+      {
+        id: 'stage-6-agentic',
+        title: 'Stage 6 — Fully Agentic P2P, Swap & Bridge + x402 (Planned)',
+        paragraphs: [
+          'Opening OnPeer’s liquidity and South Asian stablecoin FX data directly to autonomous AI agents via MCP servers, Circle Agent Wallets, and Circle Nanopayments (x402).',
+        ],
+        bullets: [
+          'OnPeer MCP Server so external AI agents can search ads, open P2P orders, swap, and bridge without opening a browser.',
+          'Paid OnPeer P2P Data API (live South Asian corridor rates & merchant reputation) monetized via x402 Nanopayments and listed on Circle Agent Marketplace.',
+          'Automated Merchant Maker Bots that dynamically reprice and refresh P2P ads 24/7.',
+        ],
         table: {
-          headers: ['Phase', 'Milestone', 'Status'],
+          headers: ['Stage', 'Milestone', 'Status'],
           rows: [
-            ['Phase 1', 'Arc Mainnet P2P v2.3, Swap, CCTP/CCTPx Bridge & In-Chat AI', 'Live'],
-            ['Phase 2', 'Deep Telegram Integration (Mini App + Bot)', 'Next'],
-            ['Phase 3', 'Native Android & iOS Mobile Applications', 'Planned'],
-            ['Phase 4', 'Fully Agentic P2P, Swap & Bridge (MCP + Circle Agent Wallets)', 'Planned'],
+            ['Stage 1', 'Arc Mainnet P2P v2.3, Swap, CCTP/CCTPx Bridge & In-Chat AI', 'Live'],
+            ['Stage 2', 'Postgres Chain Indexer, Price Badges, Analytics, Receipts & Referrals', 'Next'],
+            ['Stage 3', 'Deep Telegram Integration (Mini App + Bot)', 'Upcoming'],
+            ['Stage 4', 'Wallet-Free Passkey Onboarding & Circle Gateway Unified Balance', 'Upcoming'],
+            ['Stage 5', 'Native Android & iOS Mobile Apps', 'Planned'],
+            ['Stage 6', 'OnPeer MCP Server, x402 Data API & Autonomous Maker Bots', 'Planned'],
           ],
         },
       },

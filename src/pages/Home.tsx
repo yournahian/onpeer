@@ -54,7 +54,7 @@ export default function Home() {
         </div>
         <PlanetHero />
       </div>
-      <main className="mx-auto w-full max-w-7xl px-4 pt-10 sm:px-8 sm:pt-14 lg:px-12">
+      <main className="mx-auto w-full px-4 pt-10 sm:px-8 sm:pt-14 lg:px-16 xl:px-[153px]">
         <LiveStats />
         <Marquee />
 
@@ -165,12 +165,8 @@ function Marquee() {
   const row = [...items, ...items]
   return (
     <div
-      className="marquee-wrap relative mt-10 overflow-hidden py-2"
+      className="marquee-wrap relative left-1/2 mt-10 w-screen -translate-x-1/2 overflow-hidden py-2"
       aria-hidden
-      style={{
-        WebkitMaskImage: 'linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent)',
-        maskImage: 'linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent)',
-      }}
     >
       <div className="marquee gap-3">
         {row.map((t, i) => (

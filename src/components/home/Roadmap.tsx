@@ -1,76 +1,140 @@
-import { ArrowRight, Bot, CheckCircle2, Send, Smartphone } from 'lucide-react'
+import { ArrowRight, Bot, CheckCircle2, Database, KeyRound, Send, Smartphone } from 'lucide-react'
 import { DOCS_URL, isLandingDomain } from '@/lib/router'
 import { AppLink } from '@/components/AppLink'
 import { Reveal } from '@/components/fx/Reveal'
 
-const PHASES = [
+const STAGES = [
   {
-    step: 'PHASE 01 · LIVE',
-    title: 'Arc Mainnet & In-Chat AI',
-    progress: 100,
+    num: '1',
     live: true,
     icon: CheckCircle2,
+    title: 'Arc Mainnet & AI',
     description:
-      'Verified USDC & EURC P2P escrow (v2.3) across 8 South Asian currencies, on-chain swap, Circle CCTP/CCTPx bridge, and full in-chat AI trading.',
+      'Verified USDC & EURC P2P escrow (v2.3), 8 rails, swap, CCTP bridge & in-chat AI.',
   },
   {
-    step: 'PHASE 02 · NEXT',
-    title: 'Deep Telegram Integration',
-    progress: 55,
+    num: '2',
+    live: false,
+    icon: Database,
+    title: 'Indexer & UX',
+    description:
+      'Postgres chain indexer, best-price ad badges, merchant analytics, receipts & referrals.',
+  },
+  {
+    num: '3',
     live: false,
     icon: Send,
+    title: 'Deep Telegram',
     description:
-      'Full Telegram Mini App + interactive bot commands so traders browse P2P markets, chat with AI, and settle orders natively inside Telegram.',
+      'Full Telegram Mini App + interactive bot commands for instant P2P & AI trading.',
   },
   {
-    step: 'PHASE 03 · PLANNED',
-    title: 'Android & iOS App',
-    progress: 30,
+    num: '4',
+    live: false,
+    icon: KeyRound,
+    title: 'Passkey & Gateway',
+    description:
+      'Wallet-free passkey onboarding + Circle Gateway for sub-second merchant liquidity.',
+  },
+  {
+    num: '5',
     live: false,
     icon: Smartphone,
+    title: 'Android & iOS',
     description:
-      'Native mobile apps built for South Asia with biometric & passkey self-custody wallets, instant push alerts, and sub-second Arc settlement.',
+      'Native mobile apps for South Asia with biometric self-custody & push alerts.',
   },
   {
-    step: 'PHASE 04 · PLANNED',
-    title: 'Fully Agentic P2P, Swap & Bridge',
-    progress: 15,
+    num: '6',
     live: false,
     icon: Bot,
+    title: 'Agentic & x402',
     description:
-      'Open MCP servers & Circle Agent Wallets so external AI agents trade P2P, swap, and bridge on OnPeer programmatically without opening the site.',
+      'OnPeer MCP server, x402 Data API on Circle Agent Marketplace & maker bots.',
   },
 ] as const
 
 /**
- * Continuous 4-card interlocking ribbon path (viewBox 0 0 1200 400):
- * - Card 1: x 12..268
- * - Gap 1-2 (x 268..316): top U-dip (y=72), bottom U-arch (y=265)
- * - Card 2: x 316..572
- * - Gap 2-3 (x 572..620): deep center top U-dip (y=198), low bottom U-arch (y=320)
- * - Card 3: x 620..876
- * - Gap 3-4 (x 876..924): top U-dip (y=72), bottom U-arch (y=265)
- * - Card 4: x 924..1188
+ * Exact 3D diagonal slit pocket + metallic numeral:
+ * Scales seamlessly from spacious mobile/tablet cards to a single 6-column desktop row.
  */
-const RIBBON_PATH = [
-  'M 40 16',
-  // Card 1 top -> Gap 1-2 top dip
-  'H 240 Q 268 16 268 44 V 54 A 24 24 0 0 0 316 54 V 44 Q 316 16 344 16',
-  // Card 2 top -> Gap 2-3 deep center dip
-  'H 544 Q 572 16 572 44 V 176 A 24 24 0 0 0 620 176 V 44 Q 620 16 648 16',
-  // Card 3 top -> Gap 3-4 top dip
-  'H 848 Q 876 16 876 44 V 54 A 24 24 0 0 0 924 54 V 44 Q 924 16 952 16',
-  // Card 4 top -> right edge -> Card 4 bottom
-  'H 1160 Q 1188 16 1188 44 V 356 Q 1188 384 1160 384',
-  // Card 4 bottom -> Gap 3-4 bottom arch
-  'H 952 Q 924 384 924 356 V 268 A 24 24 0 0 0 876 268 V 356 Q 876 384 848 384',
-  // Card 3 bottom -> Gap 2-3 low bottom arch
-  'H 648 Q 620 384 620 356 V 332 A 24 24 0 0 0 572 332 V 356 Q 572 384 544 384',
-  // Card 2 bottom -> Gap 1-2 bottom arch
-  'H 344 Q 316 384 316 356 V 268 A 24 24 0 0 0 268 268 V 356 Q 268 384 240 384',
-  // Card 1 bottom -> left edge -> close
-  'H 40 Q 12 384 12 356 V 44 Q 12 16 40 16 Z',
-].join(' ')
+function SlitNumeral({ num }: { num: string }) {
+  const clipId = `slit-clip-${num}`
+  const numGradId = `slit-num-${num}`
+  const wedgeGradId = `slit-wedge-${num}`
+  const spotGradId = `slit-spot-${num}`
+  const tipMaskId = `slit-mask-${num}`
+  const tipFadeId = `slit-tipfade-${num}`
+
+  return (
+    <svg
+      viewBox="0 0 184 220"
+      aria-hidden="true"
+      className="pointer-events-none h-[196px] w-[158px] shrink-0 select-none overflow-visible xl:h-[186px] xl:w-[148px]"
+    >
+      <defs>
+        <clipPath id={clipId}>
+          <polygon points="0,0 184,0 176,16 6,214 0,214" />
+        </clipPath>
+
+        <linearGradient id={numGradId} x1="40%" y1="0%" x2="60%" y2="100%">
+          <stop offset="0%" stopColor="#FFE9D6" />
+          <stop offset="38%" stopColor="#FFB074" />
+          <stop offset="76%" stopColor="#FF5A00" />
+          <stop offset="100%" stopColor="#FF5A00" stopOpacity="0.45" />
+        </linearGradient>
+
+        <linearGradient id={wedgeGradId} x1="112" y1="126" x2="68" y2="88" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FF7A2F" stopOpacity="0.52" />
+          <stop offset="28%" stopColor="#FF5A00" stopOpacity="0.26" />
+          <stop offset="70%" stopColor="#FF5A00" stopOpacity="0.08" />
+          <stop offset="100%" stopColor="#FF5A00" stopOpacity="0" />
+        </linearGradient>
+
+        <radialGradient id={spotGradId} cx="78" cy="134" r="56" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FF9E5E" stopOpacity="0.55" />
+          <stop offset="45%" stopColor="#FF5A00" stopOpacity="0.22" />
+          <stop offset="100%" stopColor="#FF5A00" stopOpacity="0" />
+        </radialGradient>
+
+        <linearGradient id={tipFadeId} x1="6" y1="214" x2="176" y2="16" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="white" stopOpacity="0" />
+          <stop offset="18%" stopColor="white" stopOpacity="0.85" />
+          <stop offset="50%" stopColor="white" stopOpacity="1" />
+          <stop offset="82%" stopColor="white" stopOpacity="0.85" />
+          <stop offset="100%" stopColor="white" stopOpacity="0" />
+        </linearGradient>
+        <mask id={tipMaskId}>
+          <rect x="0" y="0" width="184" height="220" fill={`url(#${tipFadeId})`} />
+        </mask>
+      </defs>
+
+      <g clipPath={`url(#${clipId})`}>
+        <polygon
+          points="6,214 176,16 126,-16 -44,182"
+          fill={`url(#${wedgeGradId})`}
+          mask={`url(#${tipMaskId})`}
+        />
+
+        <text
+          x="60"
+          y="152"
+          textAnchor="middle"
+          fill={`url(#${numGradId})`}
+          fontFamily="'DM Sans', 'Inter', system-ui, -apple-system, sans-serif"
+          fontWeight="900"
+          fontSize="144"
+          letterSpacing="-6"
+          className="transition-transform duration-500 group-hover:-translate-y-1"
+        >
+          {num}
+        </text>
+
+        <circle cx="78" cy="134" r="56" fill={`url(#${spotGradId})`} />
+      </g>
+    </svg>
+  )
+}
 
 export function Roadmap() {
   const docsHref = isLandingDomain() ? `${DOCS_URL}/roadmap` : '/docs/roadmap'
@@ -87,189 +151,65 @@ export function Roadmap() {
             className="display mt-2 text-balance text-4xl font-bold sm:text-5xl"
             style={{ color: 'var(--accent)' }}
           >
-            Where OnPeer is headed next
+            6 Stages to Autonomous Stablecoin Commerce
           </h2>
-          <p className="mt-3 max-w-xl text-sm" style={{ color: 'var(--muted)' }}>
-            Live on Arc Mainnet today — expanding into Telegram, native mobile apps, and fully autonomous agent commerce.
-          </p>
         </div>
       </Reveal>
 
-      {/* Desktop: Continuous glowing interlocking 4-card SVG ribbon */}
-      <Reveal delay={0.08}>
-        <div className="relative mt-12 hidden lg:block">
-          <svg
-            viewBox="0 0 1200 400"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
-          >
-            <defs>
-              <linearGradient id="onpeer-roadmap-stroke" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#FF8A3D" stopOpacity="0.95" />
-                <stop offset="35%" stopColor="#FF5A00" stopOpacity="0.85" />
-                <stop offset="65%" stopColor="#FFB074" stopOpacity="0.95" />
-                <stop offset="100%" stopColor="#FF5A00" stopOpacity="0.9" />
-              </linearGradient>
+      {/* Single horizontal row of all 6 stages on xl desktop, 3x2 on md/lg, 2x3 on sm, 1-col on mobile */}
+      <div className="mt-14 grid grid-cols-1 gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 xl:gap-x-2.5">
+        {STAGES.map((stage, idx) => {
+          const Icon = stage.icon
+          const segWidth = 100 / STAGES.length
+          const segLeft = idx * segWidth
 
-              <radialGradient id="onpeer-glow-1" cx="20%" cy="95%" r="32%">
-                <stop offset="0%" stopColor="#FF5A00" stopOpacity="0.28" />
-                <stop offset="100%" stopColor="#FF5A00" stopOpacity="0" />
-              </radialGradient>
-              <radialGradient id="onpeer-glow-2" cx="35%" cy="95%" r="30%">
-                <stop offset="0%" stopColor="#FF5A00" stopOpacity="0.24" />
-                <stop offset="100%" stopColor="#FF5A00" stopOpacity="0" />
-              </radialGradient>
-              <radialGradient id="onpeer-glow-3" cx="68%" cy="95%" r="30%">
-                <stop offset="0%" stopColor="#FF5A00" stopOpacity="0.24" />
-                <stop offset="100%" stopColor="#FF5A00" stopOpacity="0" />
-              </radialGradient>
-              <radialGradient id="onpeer-glow-4" cx="84%" cy="95%" r="32%">
-                <stop offset="0%" stopColor="#FF5A00" stopOpacity="0.28" />
-                <stop offset="100%" stopColor="#FF5A00" stopOpacity="0" />
-              </radialGradient>
+          return (
+            <Reveal key={stage.num} delay={idx * 0.05}>
+              <div className="group relative mx-auto flex w-full max-w-[340px] items-start xl:max-w-none">
+                <SlitNumeral num={stage.num} />
 
-              <filter id="onpeer-ribbon-glow" x="-4%" y="-8%" width="108%" height="116%">
-                <feGaussianBlur stdDeviation="4" result="blur" />
-                <feMerge>
-                  <feMergeNode in="blur" />
-                  <feMergeNode in="SourceGraphic" />
-                </feMerge>
-              </filter>
+                <div className="-ml-16 flex min-w-0 flex-1 flex-col items-center pt-11 xl:-ml-[62px] xl:pt-10">
+                  <div className="flex items-center gap-1.5">
+                    <Icon
+                      className="size-5 stroke-[1.5] transition-transform duration-300 group-hover:-translate-y-0.5 xl:size-[22px]"
+                      style={{ color: 'var(--accent)' }}
+                    />
+                    {stage.live && (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-1.5 py-0.5 text-[8.5px] font-bold uppercase tracking-wider text-emerald-400">
+                        <span className="size-1 rounded-full bg-emerald-400" />
+                        Live
+                      </span>
+                    )}
+                  </div>
 
-              <clipPath id="onpeer-ribbon-clip">
-                <path d={RIBBON_PATH} />
-              </clipPath>
-            </defs>
-
-            {/* Base translucent surface */}
-            <path d={RIBBON_PATH} fill="var(--fill-1)" fillOpacity="0.86" />
-
-            {/* Soft OnPeer orange corner glows inside the ribbon */}
-            <g clipPath="url(#onpeer-ribbon-clip)">
-              <rect x="0" y="0" width="1200" height="400" fill="url(#onpeer-glow-1)" />
-              <rect x="0" y="0" width="1200" height="400" fill="url(#onpeer-glow-2)" />
-              <rect x="0" y="0" width="1200" height="400" fill="url(#onpeer-glow-3)" />
-              <rect x="0" y="0" width="1200" height="400" fill="url(#onpeer-glow-4)" />
-            </g>
-
-            {/* Glowing continuous outline */}
-            <path
-              d={RIBBON_PATH}
-              fill="none"
-              stroke="url(#onpeer-roadmap-stroke)"
-              strokeWidth="2.4"
-              filter="url(#onpeer-ribbon-glow)"
-            />
-          </svg>
-
-          {/* 4-column content aligned cleanly inside each ribbon panel */}
-          <div className="relative z-10 grid grid-cols-4 gap-10 px-6 py-11">
-            {PHASES.map((item) => {
-              const Icon = item.icon
-              return (
-                <div key={item.step} className="flex min-h-[296px] flex-col items-center px-3 text-center">
-                  <span
-                    className="flex size-12 items-center justify-center rounded-2xl"
-                    style={{
-                      background: item.live
-                        ? 'color-mix(in srgb, #10B981 18%, var(--fill-2))'
-                        : 'color-mix(in srgb, var(--accent) 18%, var(--fill-2))',
-                      color: item.live ? '#10B981' : 'var(--accent)',
-                      boxShadow: item.live
-                        ? '0 0 24px -4px rgba(16,185,129,0.45)'
-                        : '0 0 24px -4px var(--accent-glow)',
-                    }}
+                  <h3
+                    className="display mt-2.5 text-center text-sm font-bold leading-tight xl:text-[14px]"
+                    style={{ color: 'var(--ink)' }}
                   >
-                    <Icon className="size-6" />
-                  </span>
+                    {stage.title}
+                  </h3>
 
-                  {/* Infographic progress bar */}
                   <div
-                    className="mt-6 h-1.5 w-36 overflow-hidden rounded-full"
-                    style={{ background: 'color-mix(in srgb, var(--ink) 12%, transparent)' }}
+                    className="relative my-2.5 h-[2px] w-full max-w-[120px] overflow-hidden rounded-full"
+                    style={{ background: 'color-mix(in srgb, var(--ink) 16%, transparent)' }}
                   >
-                    <div
-                      className="h-full rounded-full"
+                    <span
+                      className="absolute top-0 h-full rounded-full"
                       style={{
-                        width: `${item.progress}%`,
-                        background: item.live
-                          ? 'linear-gradient(90deg, #10B981, #34D399)'
-                          : 'linear-gradient(90deg, #FF5A00, #FF9A4D)',
-                        boxShadow: item.live ? '0 0 12px rgba(16,185,129,0.7)' : '0 0 12px rgba(255,90,0,0.7)',
+                        left: `${segLeft}%`,
+                        width: `${Math.max(segWidth, 22)}%`,
+                        background: 'linear-gradient(90deg, #FF5A00, #FFB074)',
                       }}
                     />
                   </div>
 
                   <p
-                    className="mt-4 font-mono text-[11px] font-bold uppercase tracking-[0.16em]"
-                    style={{ color: item.live ? '#10B981' : 'var(--accent)' }}
+                    className="w-full text-left text-xs leading-relaxed xl:text-[11.5px] xl:leading-[1.48]"
+                    style={{ color: 'var(--muted)' }}
                   >
-                    {item.step}
-                  </p>
-                  <h3 className="display mt-1.5 text-lg font-bold leading-snug">{item.title}</h3>
-                  <p className="mt-2.5 text-pretty text-xs leading-relaxed" style={{ color: 'var(--muted)' }}>
-                    {item.description}
+                    {stage.description}
                   </p>
                 </div>
-              )
-            })}
-          </div>
-        </div>
-      </Reveal>
-
-      {/* Mobile & Tablet: Stacked glowing OnPeer-themed cards */}
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:hidden">
-        {PHASES.map((item, idx) => {
-          const Icon = item.icon
-          return (
-            <Reveal key={item.step} delay={idx * 0.06}>
-              <div
-                className="relative overflow-hidden rounded-3xl border p-6 text-center"
-                style={{
-                  background:
-                    'radial-gradient(circle at 50% 105%, rgba(255,90,0,0.22), transparent 62%), var(--fill-1)',
-                  borderColor: 'color-mix(in srgb, var(--accent) 48%, var(--border))',
-                  boxShadow: '0 0 28px -14px rgba(255,90,0,0.45)',
-                }}
-              >
-                <span
-                  className="mx-auto flex size-12 items-center justify-center rounded-2xl"
-                  style={{
-                    background: item.live
-                      ? 'color-mix(in srgb, #10B981 18%, var(--fill-2))'
-                      : 'color-mix(in srgb, var(--accent) 18%, var(--fill-2))',
-                    color: item.live ? '#10B981' : 'var(--accent)',
-                  }}
-                >
-                  <Icon className="size-6" />
-                </span>
-
-                <div
-                  className="mx-auto mt-5 h-1.5 w-32 overflow-hidden rounded-full"
-                  style={{ background: 'color-mix(in srgb, var(--ink) 12%, transparent)' }}
-                >
-                  <div
-                    className="h-full rounded-full"
-                    style={{
-                      width: `${item.progress}%`,
-                      background: item.live
-                        ? 'linear-gradient(90deg, #10B981, #34D399)'
-                        : 'linear-gradient(90deg, #FF5A00, #FF9A4D)',
-                    }}
-                  />
-                </div>
-
-                <p
-                  className="mt-4 font-mono text-[11px] font-bold uppercase tracking-[0.16em]"
-                  style={{ color: item.live ? '#10B981' : 'var(--accent)' }}
-                >
-                  {item.step}
-                </p>
-                <h3 className="display mt-1 text-lg font-bold">{item.title}</h3>
-                <p className="mt-2 text-pretty text-xs leading-relaxed" style={{ color: 'var(--muted)' }}>
-                  {item.description}
-                </p>
               </div>
             </Reveal>
           )
@@ -277,7 +217,7 @@ export function Roadmap() {
       </div>
 
       {/* Link to detailed Docs Roadmap */}
-      <div className="mt-7 flex justify-center">
+      <div className="mt-10 flex justify-center">
         {isLandingDomain() ? (
           <a
             href={docsHref}
