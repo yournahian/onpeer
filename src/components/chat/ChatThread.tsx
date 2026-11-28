@@ -8,11 +8,21 @@ import type { Proposal } from '@/agent/tools'
 import { Button } from '@/components/ui'
 import { SwapCard } from '@/components/chat/SwapCard'
 import { BridgeCard } from '@/components/chat/BridgeCard'
+import { P2pTradeCard } from '@/components/chat/P2pTradeCard'
+import { P2pPostAdCard } from '@/components/chat/P2pPostAdCard'
+import { P2pOrderCard } from '@/components/chat/P2pOrderCard'
+import {
+  P2pAccountCard,
+  P2pKycCard,
+  P2pManageAdCard,
+  P2pMarginCard,
+  P2pSocialCard,
+} from '@/components/chat/P2pUtilityCards'
 
 export const SUGGESTIONS = [
-  'Find the best price to buy 100 USDC in India with UPI',
+  'Find the best price to buy 50 USDC in Bangladesh with bKash',
+  'Post a sell ad for 100 USDC at 124 BDT via bKash',
   'Swap 10 USDC to EURC',
-  'Bridge 25 USDC from Arc to Base Sepolia',
   'Check my wallet balances and recent P2P orders',
 ]
 
@@ -267,8 +277,68 @@ function ProposalCard({
       >
         {inline.kind === 'swap' ? (
           <SwapCard tokenIn={inline.tokenIn} tokenOut={inline.tokenOut} amount={inline.amount} onSettled={onReport} />
-        ) : (
+        ) : inline.kind === 'bridge' ? (
           <BridgeCard from={inline.from} to={inline.to} token={inline.token} amount={inline.amount} onSettled={onReport} />
+        ) : inline.kind === 'p2p_trade' ? (
+          <P2pTradeCard
+            asset={inline.asset}
+            adId={inline.adId}
+            amount={inline.amount}
+            onNavigate={onNavigate}
+            onSettled={onReport}
+          />
+        ) : inline.kind === 'p2p_post_ad' ? (
+          <P2pPostAdCard
+            side={inline.side}
+            asset={inline.asset}
+            currency={inline.currency}
+            price={inline.price}
+            totalAmount={inline.totalAmount}
+            minAmount={inline.minAmount}
+            maxAmount={inline.maxAmount}
+            paymentMethods={inline.paymentMethods}
+            windowMinutes={inline.windowMinutes}
+            ttlHours={inline.ttlHours}
+            onNavigate={onNavigate}
+            onSettled={onReport}
+          />
+        ) : inline.kind === 'p2p_order' ? (
+          <P2pOrderCard
+            asset={inline.asset}
+            orderId={inline.orderId}
+            onNavigate={onNavigate}
+            onSettled={onReport}
+          />
+        ) : inline.kind === 'p2p_margin' ? (
+          <P2pMarginCard
+            action={inline.action}
+            asset={inline.asset}
+            amount={inline.amount}
+            onSettled={onReport}
+          />
+        ) : inline.kind === 'p2p_kyc' ? (
+          <P2pKycCard onNavigate={onNavigate} />
+        ) : inline.kind === 'p2p_manage_ad' ? (
+          <P2pManageAdCard
+            asset={inline.asset}
+            adId={inline.adId}
+            action={inline.action}
+            onSettled={onReport}
+          />
+        ) : inline.kind === 'p2p_social' ? (
+          <P2pSocialCard
+            relation={inline.relation}
+            active={inline.active}
+            targetWallet={inline.targetWallet}
+            targetLabel={inline.targetLabel}
+            onSettled={onReport}
+          />
+        ) : (
+          <P2pAccountCard
+            section={inline.section}
+            onNavigate={onNavigate}
+            onSettled={onReport}
+          />
         )}
       </div>
     )
@@ -278,6 +348,15 @@ function ProposalCard({
     navigate(proposal.url)
     onNavigate()
   }
+
+  const pageLabel =
+    inline?.kind === 'swap'
+      ? 'Swap'
+      : inline?.kind === 'bridge'
+        ? 'Bridge'
+        : inline?.kind === 'p2p_order'
+          ? 'Order Room'
+          : 'P2P'
 
   return (
     <div
@@ -296,7 +375,7 @@ function ProposalCard({
             Do it here in chat
           </Button>
           <Button variant="ghost" className="py-2 text-xs" onClick={openPage}>
-            Open {inline.kind === 'swap' ? 'Swap' : 'Bridge'} page <ArrowRight className="size-3.5" />
+            Open {pageLabel} <ArrowRight className="size-3.5" />
           </Button>
         </div>
       ) : (

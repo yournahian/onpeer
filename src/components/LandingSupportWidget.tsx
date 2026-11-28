@@ -25,6 +25,16 @@ import type { Proposal } from '@/agent/tools'
 import type { UiItem } from '@/agent/useAgent'
 import { BridgeCard } from '@/components/chat/BridgeCard'
 import { SwapCard } from '@/components/chat/SwapCard'
+import { P2pTradeCard } from '@/components/chat/P2pTradeCard'
+import { P2pPostAdCard } from '@/components/chat/P2pPostAdCard'
+import { P2pOrderCard } from '@/components/chat/P2pOrderCard'
+import {
+  P2pAccountCard,
+  P2pKycCard,
+  P2pManageAdCard,
+  P2pMarginCard,
+  P2pSocialCard,
+} from '@/components/chat/P2pUtilityCards'
 import { LogoMark } from '@/components/Logo'
 import { APP_URL, isLandingDomain, navigate } from '@/lib/router'
 import { useTheme } from '@/lib/theme'
@@ -293,12 +303,72 @@ function ConversationProposalCard({
       <div className="rounded-2xl p-3.5" style={{ backgroundColor: bubbleBg, border: `1px solid ${borderCol}` }}>
         {inline.kind === 'swap' ? (
           <SwapCard tokenIn={inline.tokenIn} tokenOut={inline.tokenOut} amount={inline.amount} onSettled={onReport} />
-        ) : (
+        ) : inline.kind === 'bridge' ? (
           <BridgeCard
             from={inline.from}
             to={inline.to}
             token={inline.token}
             amount={inline.amount}
+            onSettled={onReport}
+          />
+        ) : inline.kind === 'p2p_trade' ? (
+          <P2pTradeCard
+            asset={inline.asset}
+            adId={inline.adId}
+            amount={inline.amount}
+            onNavigate={onCloseWidget}
+            onSettled={onReport}
+          />
+        ) : inline.kind === 'p2p_post_ad' ? (
+          <P2pPostAdCard
+            side={inline.side}
+            asset={inline.asset}
+            currency={inline.currency}
+            price={inline.price}
+            totalAmount={inline.totalAmount}
+            minAmount={inline.minAmount}
+            maxAmount={inline.maxAmount}
+            paymentMethods={inline.paymentMethods}
+            windowMinutes={inline.windowMinutes}
+            ttlHours={inline.ttlHours}
+            onNavigate={onCloseWidget}
+            onSettled={onReport}
+          />
+        ) : inline.kind === 'p2p_order' ? (
+          <P2pOrderCard
+            asset={inline.asset}
+            orderId={inline.orderId}
+            onNavigate={onCloseWidget}
+            onSettled={onReport}
+          />
+        ) : inline.kind === 'p2p_margin' ? (
+          <P2pMarginCard
+            action={inline.action}
+            asset={inline.asset}
+            amount={inline.amount}
+            onSettled={onReport}
+          />
+        ) : inline.kind === 'p2p_kyc' ? (
+          <P2pKycCard onNavigate={onCloseWidget} />
+        ) : inline.kind === 'p2p_manage_ad' ? (
+          <P2pManageAdCard
+            asset={inline.asset}
+            adId={inline.adId}
+            action={inline.action}
+            onSettled={onReport}
+          />
+        ) : inline.kind === 'p2p_social' ? (
+          <P2pSocialCard
+            relation={inline.relation}
+            active={inline.active}
+            targetWallet={inline.targetWallet}
+            targetLabel={inline.targetLabel}
+            onSettled={onReport}
+          />
+        ) : (
+          <P2pAccountCard
+            section={inline.section}
+            onNavigate={onCloseWidget}
             onSettled={onReport}
           />
         )}

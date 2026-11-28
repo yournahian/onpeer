@@ -53,7 +53,14 @@ export default function P2PPage() {
   const [postOpen, setPostOpen] = useState(false)
   const [chatOrderId, setChatOrderId] = useState<bigint | null>(null)
   const [chatSeed, setChatSeed] = useState(0)
-  const [accountTarget, setAccountTarget] = useState<UserCenterQuickTarget | undefined>(undefined)
+  const [accountTarget, setAccountTarget] = useState<UserCenterQuickTarget | undefined>(() => {
+    if (typeof window === 'undefined') return undefined
+    const sec = new URLSearchParams(window.location.search).get('section')
+    if (sec === 'payments' || sec === 'merchant' || sec === 'help' || sec === 'restrictions' || sec === 'notifications') {
+      return sec
+    }
+    return undefined
+  })
   const [accountSeed, setAccountSeed] = useState(0)
 
   const isArbiter = sameAddr(address, arbiter) || sameAddr(address, backupArbiter)
