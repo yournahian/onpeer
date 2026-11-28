@@ -543,8 +543,70 @@ export const ASSET_ID_OFFSET = {
         title: 'Wallet-Sig Auth & Automated Data Retention',
         paragraphs: [
           'API authentication uses gasless EIP-191 personal_sign challenges (`POST /api/auth/nonce` → `POST /api/auth/verify`), storing only SHA-256 hashes of 12-hour session tokens in Supabase Postgres via Cloudflare Hyperdrive.',
-          'A scheduled Worker cron runs every minute (`* * * * *`) to process transactional email notifications, sync KYC expirations, and permanently purge expired chat logs, vault blobs, and stale sessions.',
+          'A scheduled Worker cron runs every 5 minutes (`*/5 * * * *`) to process transactional email notifications, sync KYC expirations, and permanently purge expired chat logs, vault blobs, and stale sessions.',
         ],
+      },
+    ],
+  },
+  {
+    slug: 'roadmap',
+    title: 'Product Roadmap',
+    shortDescription: 'From live Arc Mainnet P2P & in-chat AI execution to fully agentic commerce, deep Telegram integration, and native mobile apps.',
+    badge: '2026+',
+    category: 'Architecture & Reference',
+    sections: [
+      {
+        id: 'phase-1-live',
+        title: 'Phase 1 — Arc Mainnet & In-Chat AI (Live)',
+        paragraphs: [
+          'OnPeer is live on Arc Mainnet (Chain ID: 5042) with Exact-Match verified P2PEscrow v2.3 contracts for USDC and EURC across 8 South Asian fiat corridors, on-chain stablecoin swaps, Circle CCTP v2 & CCTPx bridging, and full end-to-end execution inside our non-custodial AI Trading Assistant.',
+        ],
+        bullets: [
+          'Verified USDC & EURC P2PEscrow v2.3 contracts on ArcScan, Sourcify, and Arc Explorer.',
+          '0% P2P trade fees, Didit KYC integration, AES-256-GCM zero-PII vaults, and slashable merchant security margin.',
+          'Full in-chat P2P trading, ad posting, Mini Order Card settlement, margin management, P&L statements, and social controls.',
+        ],
+      },
+      {
+        id: 'phase-2-agentic',
+        title: 'Phase 2 — Fully Agentic P2P, Swap & Bridge (Next)',
+        paragraphs: [
+          'We are opening OnPeer’s liquidity and settlement layer directly to external AI agents via Model Context Protocol (MCP) servers, structured agent APIs, and Circle Agent Wallets with user-defined spending policies.',
+          'Users and businesses will be able to let their own autonomous agents discover verified P2P liquidity, manage ad pricing, open escrow orders, swap USDC/EURC on Arc, and bridge cross-chain via Circle CCTP — without ever visiting the web interface.',
+        ],
+        callout: {
+          kind: 'tip',
+          title: 'Safe Guardrails for Autonomous Agents',
+          body: 'Agentic execution pairs on-chain spending limits (per-transaction, daily, and monthly USDC caps) with OnPeer’s verified-merchant and KYC-only orderbook filters, while off-chain fiat confirmation remains under explicit user control.',
+        },
+      },
+      {
+        id: 'phase-3-telegram',
+        title: 'Phase 3 — Deep Telegram Integration (Planned)',
+        paragraphs: [
+          'Building on our existing Telegram order-alert bot and Mini App helpers, Phase 3 delivers a full-featured Telegram Mini App and interactive bot commands so users can browse P2P markets, talk to the AI Assistant, and manage orders natively inside Telegram.',
+        ],
+        bullets: [
+          'Native Telegram Mini App for P2P, Swap, Bridge, and AI Assistant.',
+          'Interactive bot commands (/p2p, /swap, /orders, /alerts) with instant push notifications.',
+          'Seamless wallet linking and encrypted order alerts directly in Telegram chat.',
+        ],
+      },
+      {
+        id: 'phase-4-mobile',
+        title: 'Phase 4 — Native Android & iOS Apps (Planned)',
+        paragraphs: [
+          'Dedicated Android and iOS apps tailored for mobile-first South Asian traders — combining sub-second Arc finality, passkey/biometric self-custody wallets, and instant native push notifications for every P2P trade milestone.',
+        ],
+        table: {
+          headers: ['Phase', 'Milestone', 'Status'],
+          rows: [
+            ['Phase 1', 'Arc Mainnet P2P v2.3, Swap, CCTP/CCTPx Bridge & In-Chat AI', 'Live'],
+            ['Phase 2', 'Fully Agentic P2P, Swap & Bridge (MCP + Circle Agent Wallets)', 'In Progress'],
+            ['Phase 3', 'Deep Telegram Mini App & Bot Trading Suite', 'Planned'],
+            ['Phase 4', 'Native Android & iOS Mobile Applications', 'Planned'],
+          ],
+        },
       },
     ],
   },

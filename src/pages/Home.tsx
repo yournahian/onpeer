@@ -12,6 +12,7 @@ import { PlanetHero } from '@/components/home/PlanetHero'
 import { HowItWorks } from '@/components/home/HowItWorks'
 import { Features } from '@/components/home/Features'
 import { Countries } from '@/components/home/Countries'
+import { Roadmap } from '@/components/home/Roadmap'
 import { Faq } from '@/components/home/Faq'
 import { useLenis } from '@/hooks/useLenis'
 
@@ -96,6 +97,7 @@ export default function Home() {
         <HowItWorks />
         <Features />
         <Countries />
+        <Roadmap />
         <Faq />
       </main>
     </div>
