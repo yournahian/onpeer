@@ -36,6 +36,55 @@ async function fetchHealth(): Promise<Health> {
 }
 
 const MAX_STEPS = 6
+const CHAT_STORAGE_KEY = 'onpeer:assistant:chat:v1'
+const CHAT_TTL_MS = 7 * 24 * 60 * 60 * 1000 // 7 days
+
+interface PersistedChat {
+  savedAt: number
+  items: UiItem[]
+  history: ApiMessage[]
+}
+
+function loadPersistedChat(): { items: UiItem[]; history: ApiMessage[]; nextId: number } {
+  if (typeof window === 'undefined') return { items: [], history: [], nextId: 1 }
+  try {
+    const raw = window.localStorage.getItem(CHAT_STORAGE_KEY)
+    if (!raw) return { items: [], history: [], nextId: 1 }
+    const parsed = JSON.parse(raw) as Partial<PersistedChat>
+    if (
+      typeof parsed.savedAt !== 'number' ||
+      Date.now() - parsed.savedAt > CHAT_TTL_MS ||
+      !Array.isArray(parsed.items) ||
+      !Array.isArray(parsed.history)
+    ) {
+      window.localStorage.removeItem(CHAT_STORAGE_KEY)
+      return { items: [], history: [], nextId: 1 }
+    }
+    const items = parsed.items.slice(-60)
+    const maxId = items.reduce((m, it) => (typeof it.id === 'number' && it.id > m ? it.id : m), 0)
+    return { items, history: trim(parsed.history), nextId: maxId + 1 }
+  } catch {
+    return { items: [], history: [], nextId: 1 }
+  }
+}
+
+function savePersistedChat(items: UiItem[], history: ApiMessage[]): void {
+  if (typeof window === 'undefined') return
+  try {
+    if (items.length === 0) {
+      window.localStorage.removeItem(CHAT_STORAGE_KEY)
+      return
+    }
+    const payload: PersistedChat = {
+      savedAt: Date.now(),
+      items: items.slice(-60),
+      history: trim(history),
+    }
+    window.localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(payload))
+  } catch {
+    // ignore storage quota errors
+  }
+}
 
 const ERROR_COPY: Record<string, string> = {
   not_configured: 'No AI provider key is set yet. Add one to .env and restart the assistant backend.',
@@ -57,12 +106,17 @@ function trim(history: ApiMessage[]): ApiMessage[] {
 export function useAgent(route: string) {
   const { address } = useAccount()
   const client = usePublicClient({ chainId: CHAIN_ID }) as PublicClient | undefined
-  const [items, setItems] = useState<UiItem[]>([])
+  const [initial] = useState(() => loadPersistedChat())
+  const [items, setItems] = useState<UiItem[]>(initial.items)
   const [busy, setBusy] = useState(false)
   const [health, setHealth] = useState<Health>({ state: 'loading' })
   const [provider, setProvider] = useState<string | undefined>()
-  const history = useRef<ApiMessage[]>([])
-  const nextId = useRef(1)
+  const history = useRef<ApiMessage[]>(initial.history)
+  const nextId = useRef(initial.nextId)
+
+  useEffect(() => {
+    savePersistedChat(items, history.current)
+  }, [items])
 
   const push = useCallback((item: UiInput) => {
     setItems((prev) => [...prev, { ...item, id: nextId.current++ }])
@@ -178,6 +232,7 @@ export function useAgent(route: string) {
   const reset = useCallback(() => {
     history.current = []
     setItems([])
+    savePersistedChat([], [])
   }, [])
 
   return { items, busy, health, provider, setProvider, send, reset, refreshHealth, report }
