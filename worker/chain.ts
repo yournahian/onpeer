@@ -4,6 +4,7 @@ import {
   createPublicClient,
   createWalletClient,
   defineChain,
+  fallback,
   http,
   isAddress,
   type Address,
@@ -252,14 +253,27 @@ export function formatScopedOrderLabel(orderId: bigint): string {
 const ROLES_CACHE_TTL_MS = 60_000
 const isolateRolesCache = new Map<string, { roles: ChainRoles; expiresAt: number }>()
 
+export function resolveArcRpcUrl(env: Env | undefined, chainId: number): string {
+  const custom = env?.ARC_RPC_URL?.trim()
+  if (chainId === 5042 && custom && custom.startsWith('https://')) {
+    return custom
+  }
+  return requireChain(chainId).rpcUrls[0]
+}
+
 export function createArcPublicClient(env?: Env) {
   const chainId = env ? activeChainId(env) : 5042
   const chain = chainId === 5042002 ? arcTestnet : arcMainnet
-  const rpcUrl = requireChain(chainId).rpcUrls[0]
-  return createPublicClient({
-    chain,
-    transport: http(rpcUrl, { timeout: 10_000, batch: true, retryCount: 2, retryDelay: 500 }),
-  })
+  const primaryUrl = resolveArcRpcUrl(env, chainId)
+  const fallbackUrl = requireChain(chainId).rpcUrls[0]
+  const transport =
+    primaryUrl !== fallbackUrl
+      ? fallback([
+          http(primaryUrl, { timeout: 10_000, batch: true, retryCount: 2, retryDelay: 400 }),
+          http(fallbackUrl, { timeout: 10_000, batch: true, retryCount: 1, retryDelay: 500 }),
+        ])
+      : http(primaryUrl, { timeout: 10_000, batch: true, retryCount: 2, retryDelay: 500 })
+  return createPublicClient({ chain, transport })
 }
 
 /**
@@ -570,7 +584,7 @@ export async function createVerifierClients(env: Env, roles: ChainRoles) {
   }
   const chainId = activeChainId(env)
   const chain = chainId === 5042002 ? arcTestnet : arcMainnet
-  const rpcUrl = requireChain(chainId).rpcUrls[0]
+  const rpcUrl = resolveArcRpcUrl(env, chainId)
   const publicClient = createPublicClient({ chain, transport: http(rpcUrl, { timeout: 15_000 }) })
   const walletClient = createWalletClient({
     account,

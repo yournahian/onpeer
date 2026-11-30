@@ -77,7 +77,13 @@ export const config = createConfig({
   ],
   connectors,
   transports: {
-    [arcMainnet.id]: http('https://rpc.mainnet.arc.io', { batch: { wait: 50 }, retryCount: 2, timeout: 10_000 }),
+    [arcMainnet.id]:
+      typeof window !== 'undefined'
+        ? fallback([
+            http('/api/rpc', { batch: { wait: 50 }, retryCount: 1, timeout: 10_000 }),
+            http('https://rpc.mainnet.arc.io', { batch: { wait: 50 }, retryCount: 2, timeout: 10_000 }),
+          ])
+        : http('https://rpc.mainnet.arc.io', { batch: { wait: 50 }, retryCount: 2, timeout: 10_000 }),
     [arcTestnet.id]: fallback([
       http('https://rpc.testnet.arc.network', { batch: { wait: 50 }, retryCount: 1, timeout: 10_000 }),
       http('https://rpc.testnet.arc.io', { batch: { wait: 50 }, retryCount: 1, timeout: 10_000 }),

@@ -11,7 +11,7 @@ import {
   verifyHmacToken,
 } from './auth'
 import { handleAccountRoutes, maskEmail } from './accounts'
-import { checkAdminAccess, createArcPublicClient, createChainReader, type ChainReader } from './chain'
+import { checkAdminAccess, createArcPublicClient, createChainReader, resolveArcRpcUrl, type ChainReader } from './chain'
 import { CryptoTamperError, openText, sealText, VaultConfigError } from './crypto'
 import { DbUnavailableError, withDb, writeAudit, type Queryable } from './db'
 import { handleKycRoutes, processOnchainJobsBatch } from './kyc'
@@ -28,6 +28,7 @@ import { processNotificationsOutbox } from './notify'
 import { recordCronHealth, runAllCronJobs, scanChainEvents } from './cron'
 import { checkRateLimit } from './db'
 import {
+  activeChainId,
   CHAIN_ID,
   clientIp,
   isTestnetEnv,
@@ -447,6 +448,92 @@ async function handleApi(
         configured: list.length > 0,
         active: defaultProvider(env, saved, all) ?? null,
         providers: list.map((id) => ({ id, label: all[id].label })),
+      })
+    }
+
+    // ---- Protected Arc JSON-RPC proxy (/api/rpc) — keeps Alchemy API key server-side ----
+    if (req.method === 'POST' && path === '/rpc') {
+      const origin = req.headers.get('origin')
+      if (origin) {
+        let allowed = false
+        try {
+          const h = new URL(origin).hostname.toLowerCase()
+          allowed = h === 'onpeer.xyz' || h.endsWith('.onpeer.xyz') || h === 'localhost' || h === '127.0.0.1'
+        } catch {
+          allowed = false
+        }
+        if (!allowed) return json(403, { error: 'forbidden_origin' })
+      }
+
+      const rawBody = await req.text()
+      if (!rawBody || rawBody.length > 65_536) {
+        return json(413, { error: 'rpc_payload_too_large' })
+      }
+      let parsed: unknown
+      try {
+        parsed = JSON.parse(rawBody)
+      } catch {
+        return json(400, { error: 'invalid_json' })
+      }
+
+      const RPC_ALLOWLIST = new Set([
+        'eth_call',
+        'eth_getLogs',
+        'eth_blockNumber',
+        'eth_getTransactionReceipt',
+        'eth_getTransactionByHash',
+        'eth_chainId',
+        'eth_gasPrice',
+        'eth_maxPriorityFeePerGas',
+        'eth_feeHistory',
+        'eth_estimateGas',
+        'eth_getBalance',
+        'eth_getCode',
+        'eth_getBlockByNumber',
+        'eth_getBlockByHash',
+        'eth_getTransactionCount',
+        'net_version',
+      ])
+
+      const calls = Array.isArray(parsed) ? parsed : [parsed]
+      if (calls.length === 0 || calls.length > 30) {
+        return json(400, { error: 'invalid_rpc_batch' })
+      }
+      for (const item of calls) {
+        if (
+          !item ||
+          typeof item !== 'object' ||
+          typeof (item as { method?: unknown }).method !== 'string' ||
+          !RPC_ALLOWLIST.has((item as { method: string }).method)
+        ) {
+          return json(403, { error: 'rpc_method_not_allowed' })
+        }
+      }
+
+      const chainId = activeChainId(env)
+      const primaryUrl = resolveArcRpcUrl(env, chainId)
+      const fallbackUrl = chainId === 5042002 ? 'https://rpc.testnet.arc.io' : 'https://rpc.mainnet.arc.io'
+
+      const forward = async (target: string) =>
+        fetch(target, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: rawBody,
+        })
+
+      let upstream = await forward(primaryUrl).catch(() => null)
+      if ((!upstream || upstream.status === 429 || upstream.status >= 500) && primaryUrl !== fallbackUrl) {
+        upstream = await forward(fallbackUrl).catch(() => null)
+      }
+      if (!upstream) return json(502, { error: 'rpc_upstream_unavailable' })
+
+      const body = await upstream.text()
+      return new Response(body, {
+        status: upstream.status,
+        headers: {
+          'content-type': 'application/json',
+          'cache-control': 'no-store',
+        },
       })
     }
 

@@ -43,6 +43,7 @@ export interface Env {
   ONRAMP_REFERRER_DOMAIN?: string
 
   // Phase 2 & Phase 3 Worker secrets (.dev.vars locally, Cloudflare secrets in production — never logged)
+  ARC_RPC_URL?: string
   SESSION_SECRET?: string
   VAULT_MASTER_KEY?: string
   DIDIT_API_KEY?: string
