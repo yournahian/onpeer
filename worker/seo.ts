@@ -32,9 +32,9 @@ interface DocSlugMeta {
 const DOC_SLUGS: DocSlugMeta[] = [
   {
     slug: 'introduction',
-    title: 'Introduction to OnPeer | Non-Custodial P2P Crypto, Swap & Bridge on Arc',
+    title: 'Introduction to OnPeer | Non-Custodial P2P USDC & EURC on Arc Mainnet',
     description:
-      'Architecture overview of OnPeer v2.1: zero-fee non-custodial P2P escrow for USDC, EURC, cirBTC & WETH across 8 South Asian fiat corridors, Circle Swap Kit, and CCTP/CCTPx bridging on Arc.',
+      'Architecture overview of OnPeer v2.3 live on Arc Mainnet (5042): zero-fee non-custodial P2P escrow for USDC & EURC across 8 South Asian fiat corridors, on-chain swaps, Circle CCTP/CCTPx bridging, and in-chat AI trading.',
     section: 'Getting Started',
   },
   {
@@ -53,23 +53,23 @@ const DOC_SLUGS: DocSlugMeta[] = [
   },
   {
     slug: 'p2p-marketplace',
-    title: 'P2P Marketplace & Multi-Asset Trading (USDC, EURC, cirBTC, WETH) — OnPeer Docs',
+    title: 'P2P Marketplace & Stablecoin Trading (USDC & EURC) — OnPeer Docs',
     description:
-      'Trade USDC, EURC, cirBTC, and WETH peer-to-peer across BDT, INR, PKR, LKR, NPR, BTN, MVR, and AFN with bKash, Nagad, Rocket, UPI, IMPS, Raast, JazzCash, and local bank transfers.',
+      'Trade USDC and EURC peer-to-peer on Arc Mainnet across BDT, INR, PKR, LKR, NPR, BTN, MVR, and AFN with bKash, Nagad, Rocket, UPI, IMPS, Raast, JazzCash, and local bank transfers.',
     section: 'Core Products',
   },
   {
     slug: 'escrow',
-    title: 'P2PEscrow v2.1 Smart Contract Architecture & Rules — OnPeer Docs',
+    title: 'P2PEscrow v2.3 Smart Contract Architecture & Rules — OnPeer Docs',
     description:
-      'Deep dive into P2PEscrow v2.1: 0% trade fee, $0.05 flat ad listing fee, decimal-aware math (6d/8d/18d), tiered order caps, 5-minute late payment recovery window, and merchant security margin.',
+      'Deep dive into P2PEscrow v2.3 (Exact Match verified on ArcScan): 0% trade fee, 0.05 flat ad listing fee, tiered order caps, 5-minute late payment recovery window, and merchant security margin.',
     section: 'Core Products',
   },
   {
     slug: 'swap-and-bridge',
     title: 'Token Swap & Cross-Chain Bridge (Circle CCTP v2 & CCTPx) — OnPeer Docs',
     description:
-      'Swap between USDC, EURC, cirBTC, and WETH on Arc and bridge natively across Ethereum, Base, Arbitrum, Optimism, Polygon, and Avalanche via Circle CCTP v2 and CCTPx.',
+      'Swap between USDC and EURC on Arc Mainnet and bridge natively across Ethereum, Base, Arbitrum, Optimism, Polygon, and Avalanche via Circle CCTP v2 and CCTPx.',
     section: 'Core Products',
   },
   {
@@ -106,32 +106,32 @@ const CORE_FAQS = [
   {
     question: 'What is OnPeer?',
     answer:
-      'OnPeer is a non-custodial peer-to-peer (P2P) crypto marketplace, token swap, and cross-chain bridge built on Arc (Circle Layer-1 blockchain) for South Asia. Users trade USDC, EURC, cirBTC, and WETH directly against BDT, INR, PKR, LKR, NPR, BTN, MVR, and AFN with smart contract escrow.',
+      'OnPeer is a non-custodial peer-to-peer (P2P) stablecoin marketplace, token swap, cross-chain bridge, and AI trading assistant live on Arc Mainnet (Chain ID 5042) for South Asia. Users trade USDC and EURC directly against BDT, INR, PKR, LKR, NPR, BTN, MVR, and AFN with verified smart contract escrow.',
   },
   {
     question: 'Which cryptocurrencies and South Asian fiat payment methods does OnPeer support?',
     answer:
-      'OnPeer supports four cryptocurrencies — USDC (6 decimals), EURC (6 decimals), cirBTC (8 decimals), and WETH (18 decimals) — across 8 South Asian fiat currencies: BDT (bKash, Nagad, Rocket, Bank Transfer), INR (UPI, IMPS, Paytm, Bank Transfer), PKR (Raast, JazzCash, Easypaisa), LKR (LankaQR, Bank Transfer), NPR (eSewa, Khalti), BTN (mBoB), MVR (BML Transfer), and AFN.',
+      'OnPeer supports Circle-backed USDC (6 decimals) and EURC (6 decimals) live on Arc Mainnet across 8 South Asian fiat currencies: BDT (bKash, Nagad, Rocket, Bank Transfer), INR (UPI, IMPS, Paytm, Bank Transfer), PKR (Raast, JazzCash, Easypaisa), LKR (LankaQR, Bank Transfer), NPR (eSewa, Khalti), BTN (mBoB), MVR (BML Transfer), and AFN.',
   },
   {
     question: 'What are the trading and escrow fees on OnPeer?',
     answer:
-      'OnPeer charges 0% platform fee on P2P trades, ad refreshes, encrypted order chat, and dispute settlements. Posting a new Buy or Sell ad has a flat ~$0.05 equivalent listing fee paid on-chain to prevent order-book spam.',
+      'OnPeer charges 0% platform fee on P2P trades, ad refreshes, encrypted order chat, and dispute settlements. Posting a new Buy or Sell ad has a flat 0.05 USDC/EURC listing fee paid on-chain to prevent order-book spam.',
   },
   {
     question: 'How does OnPeer keep P2P trades and payment account details safe?',
     answer:
-      'Crypto is locked in audited, non-custodial P2PEscrow v2.1 smart contracts on Arc — OnPeer never holds user funds. Payment account numbers are encrypted off-chain with AES-256-GCM in the OnPeer Vault (bound on-chain via keccak256 hash) and revealed only to active order counterparties, backed by Didit KYC name-match verification and strict anti-third-party transfer rules.',
+      'Crypto is locked in open-source, Exact-Match verified P2PEscrow v2.3 smart contracts on Arc Mainnet — OnPeer never holds user funds. Payment account numbers are encrypted off-chain with AES-256-GCM in the OnPeer Vault (bound on-chain via keccak256 hash) and revealed only to active order counterparties, backed by Didit KYC and strict anti-third-party transfer rules.',
   },
   {
     question: 'How does cross-chain bridging work on OnPeer?',
     answer:
-      'OnPeer uses Circle CCTP v2 for native burn-and-mint USDC transfers and Circle CCTPx with Fast and Standard finality modes for EURC, cirBTC, and WETH across Arc, Ethereum, Base, Arbitrum, Optimism, Polygon, and Avalanche — with zero wrapped-bridge liquidity pool risk.',
+      'OnPeer uses Circle CCTP v2 for native burn-and-mint USDC transfers (with gasless relayer forwarding) and Circle CCTPx for EURC across Arc, Ethereum, Base, Arbitrum, Optimism, Polygon, and Avalanche — with zero wrapped-bridge liquidity pool risk.',
   },
   {
     question: 'Which blockchain does OnPeer run on and what token pays for gas?',
     answer:
-      'OnPeer runs on Arc Mainnet (Chain ID 5042), Circle Layer-1 EVM blockchain where USDC is the native gas token. Users never need ETH or a separate volatile gas token to approve, escrow, swap, or bridge.',
+      'OnPeer runs live on Arc Mainnet (Chain ID 5042), Circle Layer-1 EVM blockchain where USDC is the native gas token. Users never need ETH or a separate volatile gas token to approve, escrow, swap, or bridge.',
   },
 ]
 
@@ -233,7 +233,7 @@ export function resolvePageSeo(url: URL): PageSeoMeta {
       canonicalUrl,
       ogType: 'article',
       robots: 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1',
-      keywords: `${defaultKeywords}, OnPeer documentation, P2PEscrow v2.1, ${matched.section}`,
+      keywords: `${defaultKeywords}, OnPeer documentation, P2PEscrow v2.3, Arc Mainnet, ${matched.section}`,
       jsonLd: {
         '@context': 'https://schema.org',
         '@graph': [
@@ -571,54 +571,48 @@ ${items}
 
 export const LLMS_TXT = `# OnPeer
 
-> Non-custodial peer-to-peer (P2P) crypto marketplace, instant token swap, and cross-chain bridge for South Asia built on Arc (Circle's Layer-1 blockchain where USDC is the native gas token).
+> Live on Arc Mainnet (Chain ID 5042). Non-custodial peer-to-peer (P2P) USDC & EURC marketplace, instant stablecoin swap, cross-chain bridge, and AI trading assistant for South Asia built on Arc (Circle's Layer-1 blockchain where USDC is the native gas token).
 
-OnPeer enables users across Bangladesh, India, Pakistan, Sri Lanka, Nepal, Bhutan, Maldives, and Afghanistan to buy and sell **USDC**, **EURC**, **cirBTC**, and **WETH** directly using local payment rails (bKash, Nagad, Rocket, UPI, IMPS, Paytm, Raast, JazzCash, Easypaisa, LankaQR, eSewa, Khalti, mBoB, BML, and bank transfers) protected by non-custodial smart contract escrow (\`P2PEscrow v2.1\`) with **0% trading fees**.
+OnPeer enables users across Bangladesh, India, Pakistan, Sri Lanka, Nepal, Bhutan, Maldives, and Afghanistan to buy and sell **USDC** and **EURC** directly using local payment rails (bKash, Nagad, Rocket, UPI, IMPS, Paytm, Raast, JazzCash, Easypaisa, LankaQR, eSewa, Khalti, mBoB, BML, and bank transfers) protected by Exact-Match verified non-custodial smart contract escrow (\`P2PEscrow v2.3\`) with **0% trading fees**.
 
 ## Canonical Domains
 
-- [Landing Website](https://onpeer.xyz/): Product overview, regional corridors, and protocol highlights.
-- [Web Application](https://app.onpeer.xyz/p2p): Live P2P marketplace, Swap, Bridge, and AI Assistant.
-- [Documentation Portal](https://docs.onpeer.xyz/): Complete protocol architecture, smart contract rules, CCTPx routes, and security reference.
+- [Landing Website](https://onpeer.xyz/): Product overview, regional corridors, and 6-stage roadmap.
+- [Live Mainnet App](https://app.onpeer.xyz/p2p): Live Arc Mainnet P2P marketplace, Swap, Bridge, and In-Chat AI Assistant.
+- [Documentation Portal](https://docs.onpeer.xyz/): Complete protocol architecture, verified contract registry, and roadmap.
 - [Full LLM Reference](https://onpeer.xyz/llms-full.txt): Single-file comprehensive technical specification for AI assistants and answer engines.
 
 ## Core Products
 
-- [P2P Marketplace](https://app.onpeer.xyz/p2p): Non-custodial Buy & Sell orderbook for \`USDC\`, \`EURC\`, \`cirBTC\`, and \`WETH\` across 8 South Asian fiat currencies (\`BDT\`, \`INR\`, \`PKR\`, \`LKR\`, \`NPR\`, \`BTN\`, \`MVR\`, \`AFN\`).
-- [Token Swap](https://app.onpeer.xyz/swap): Permissionless swaps among \`USDC\`, \`EURC\`, \`cirBTC\`, and \`WETH\` on Arc via Circle Swap Kit.
-- [Cross-Chain Bridge](https://app.onpeer.xyz/bridge): Native \`USDC\` bridging via Circle CCTP v2 and \`EURC\`, \`cirBTC\`, \`WETH\` bridging via Circle CCTPx (\`FAST\` and \`SLOW\` modes).
+- [P2P Marketplace](https://app.onpeer.xyz/p2p): Non-custodial Buy & Sell orderbook for \`USDC\` and \`EURC\` on Arc Mainnet across 8 South Asian fiat currencies (\`BDT\`, \`INR\`, \`PKR\`, \`LKR\`, \`NPR\`, \`BTN\`, \`MVR\`, \`AFN\`).
+- [On-Chain Swap](https://app.onpeer.xyz/swap): Instant \`USDC\` ↔ \`EURC\` swaps on Arc Mainnet with live quotes and slippage protection.
+- [Cross-Chain Bridge](https://app.onpeer.xyz/bridge): Native \`USDC\` bridging across 7 EVM chains via Circle CCTP v2 (gasless forwarding) and \`EURC\` bridging via Circle CCTPx.
+- [AI Trading Assistant](https://app.onpeer.xyz/assistant): Non-custodial in-chat P2P trading, ad posting, Mini Order Card settlement, swaps, and bridges.
 
 ## Documentation Pages
 
 - [Introduction](https://docs.onpeer.xyz/): Protocol overview and design principles.
 - [Quickstart Guide](https://docs.onpeer.xyz/quickstart): Wallet setup on Arc Mainnet (Chain ID \`5042\`) and first trade.
-- [Arc Network & Gas](https://docs.onpeer.xyz/arc-network): Native USDC gas and sub-second deterministic finality.
-- [P2P Marketplace](https://docs.onpeer.xyz/p2p-marketplace): Supported crypto assets, fiat corridors, and auto-filled payment methods.
-- [Escrow Smart Contract](https://docs.onpeer.xyz/escrow): \`P2PEscrow v2.1\` state machine, 0% trade fee, tiered caps, and merchant margin.
-- [Swap & Bridge (CCTP / CCTPx)](https://docs.onpeer.xyz/swap-and-bridge): Multi-token swaps and cross-chain routes.
-- [KYC & Encrypted Vault](https://docs.onpeer.xyz/kyc-and-vault): Didit identity verification and AES-256-GCM payment vault.
-- [Dispute Resolution](https://docs.onpeer.xyz/disputes): 30-minute cooling-off, 2-phone video proof, and asymmetric bonds.
-- [Deployed Contracts](https://docs.onpeer.xyz/contracts): Verified contract and token addresses on Arc Mainnet.
-- [Security & API Reference](https://docs.onpeer.xyz/security-and-api): Non-custodial guarantees, CSP, and Worker endpoints.
+- [Escrow Smart Contract](https://docs.onpeer.xyz/escrow-lifecycle): \`P2PEscrow v2.3\` state machine, 0% trade fee, tiered caps, and merchant margin.
+- [Smart Contracts](https://docs.onpeer.xyz/smart-contracts): Verified Arc Mainnet contract & token addresses (Exact Match on ArcScan).
+- [Product Roadmap](https://docs.onpeer.xyz/roadmap): 6 stages from live Arc Mainnet to Telegram Mini App, Passkey wallets, mobile apps, and Agentic x402.
 `
 
 export const LLMS_FULL_TXT = `# OnPeer — Full Technical & Product Reference (GEO / LLM Context)
 
 > Canonical URLs: https://onpeer.xyz | https://app.onpeer.xyz | https://docs.onpeer.xyz
 > Official X (Twitter): https://x.com/onpeerapp (@onpeerapp)
-> Network: Arc Mainnet (Chain ID: 5042, Native Gas Token: USDC)
+> Status: LIVE on Arc Mainnet (Chain ID: 5042, Native Gas Token: USDC)
 
 ## 1. Executive Summary
 
-OnPeer is a non-custodial peer-to-peer (P2P) crypto marketplace, swap terminal, and cross-chain bridge built on **Arc** (Circle's EVM Layer-1 blockchain where USDC is the native gas token). OnPeer is purpose-built for South Asian fiat corridors where users rely on instant mobile-money and real-time banking rails.
+OnPeer is a non-custodial peer-to-peer (P2P) USDC & EURC marketplace, on-chain swap terminal, cross-chain bridge, and AI trading assistant **live on Arc Mainnet (Chain ID: 5042)** — Circle's EVM Layer-1 blockchain where USDC is the native gas token. OnPeer is purpose-built for South Asian fiat corridors where users rely on instant mobile-money and real-time banking rails.
 
 ### Key Facts at a Glance
-- **Custody Model:** 100% non-custodial smart contract escrow (\`P2PEscrow.sol\` v2.1, Solidity 0.8.28). OnPeer operators and backend workers cannot move or freeze escrowed user funds.
-- **Supported Cryptocurrencies (P2P, Swap & Bridge):**
-  1. \`USDC\` — 6 decimals (\`0x3600000000000000000000000000000000000000\`)
-  2. \`EURC\` — 6 decimals (\`0x89B50855Aa3bE2F677cD6303Cec089B5F319D72a\`)
-  3. \`cirBTC\` — 8 decimals (\`0xf0C4a4CE82A5746AbAAd9425360Ab04fbBA432BF\`)
-  4. \`WETH\` — 18 decimals (\`0x2c4047028a72803939b6fb674D01bC059B5C4961\`)
+- **Custody Model:** 100% non-custodial smart contract escrow (\`P2PEscrow.sol\` v2.3, Solidity 0.8.28, MIT license, Exact-Match verified on ArcScan). OnPeer operators and backend workers cannot move or freeze escrowed user funds.
+- **Supported Stablecoins on Arc Mainnet (5042):**
+  1. \`USDC\` — 6 decimals (\`0x3600000000000000000000000000000000000000\`, also Arc native gas token)
+  2. \`EURC\` — 6 decimals (\`0xbEf5f6d51CB62b58e6A8f77868681825C6fe21c1\`)
 - **Supported South Asian Fiat Currencies (8 Corridors):**
   - **Bangladesh (\`BDT\`, ৳):** bKash, Nagad, Rocket, Bank Transfer
   - **India (\`INR\`, ₹):** UPI, IMPS, Paytm, Bank Transfer
@@ -631,20 +625,18 @@ OnPeer is a non-custodial peer-to-peer (P2P) crypto marketplace, swap terminal, 
 - **Fee Schedule:**
   - **P2P Trade Fee (Maker & Taker):** \`0%\` (free)
   - **Ad Refresh, Chat & Dispute Filing:** \`0%\` (free)
-  - **Ad Listing Fee:** Flat ~\`$0.05\` equivalent per new ad (\`0.05 USDC\`, \`0.05 EURC\`, \`0.00000050 cirBTC\`, or \`0.00002 WETH\`) to prevent order-book spam.
+  - **Ad Listing Fee:** Flat \`0.05 USDC\` / \`0.05 EURC\` per new ad to prevent order-book spam.
 
-## 2. Deployed Smart Contracts on Arc Mainnet (Chain ID: 5042)
+## 2. Verified Smart Contracts on Arc Mainnet (Chain ID: 5042)
 
-| Contract | Address | Deploy Block | Purpose |
+| Contract | Address | Deploy Block | Verification |
 | --- | --- | --- | --- |
-| \`P2PEscrow\` (\`USDC\`) | \`0x7f661625bC08d72E156A206ee8D24022D7463350\` | \`74250625\` | Primary USDC P2P escrow contract (v2.3) |
-| \`P2PEscrow\` (\`EURC\`) | \`0x26Ef2B69AC928457E348BeEd72Bf116dB81438B9\` | \`74250630\` | Euro Coin (EURC) P2P escrow contract (v2.3) |
-| \`P2PEscrow\` (\`cirBTC\`) | \`0x6ba3b81833b6354f08483740211af3ddda396b39\` | \`73734225\` | 8-decimal cirBTC P2P escrow contract |
-| \`P2PEscrow\` (\`WETH\`) | \`0xbd79693411ee47e2acbba14e9353e7e0c43bf6f3\` | \`73734238\` | 18-decimal Wrapped Ether (WETH) P2P escrow contract |
-| \`CrossChainTokenService\` | \`0x63753E722bd2C2A5DF6EE19C5106662208B81077\` | — | Circle CCTPx cross-chain router on Arc Testnet (Domain 26) |
-| KYC Verifier Wallet | \`0xeebd29441AF1a931C4a6eEc2265B0757fd992f5e\` | — | Attests Didit KYC level on-chain; zero custody power |
+| \`P2PEscrow\` (\`USDC\`, v2.3) | \`0xC073b1A5ac4004fD82cAc6BDA5548FFc5E5cB97e\` | \`33297066\` | Exact Match on ArcScan & Sourcify |
+| \`P2PEscrow\` (\`EURC\`, v2.3) | \`0xd0dca77625992d3851748B365Ace63803c5d1759\` | \`33297066\` | Exact Match on ArcScan & Sourcify |
+| \`P2PEscrowDebtLib\` | \`0x3a00ccA2AE0dA3E9c45B49A166b60b4527475552\` | \`33297066\` | Exact Match on ArcScan & Sourcify |
+| KYC Verifier Relayer | \`0x74605c85676E9F514BA33B9B3005e0EE561DAfDd\` | — | Attests Didit KYC on-chain; zero custody |
 
-## 3. P2PEscrow v2.1 Safety Mechanics
+## 3. P2PEscrow v2.3 Safety Mechanics
 
 1. **Fixed Price Slippage Guard:** \`openOrder\` verifies \`expectedPriceE6\` on-chain so a maker cannot front-run a rate change while a taker signs.
 2. **5-Minute Late Payment Recovery Window:** If a buyer sends fiat just before the countdown expires, they have a hidden 5-minute grace period to submit their bank/mobile-money transfer ID (\`payerProof != 0\`, capped at 2 late marks per 30 days) so honest buyers never lose funds to clock skew.
@@ -656,12 +648,11 @@ OnPeer is a non-custodial peer-to-peer (P2P) crypto marketplace, swap terminal, 
    - **Asymmetric Loser-Pays Bond:** Only when an arbiter rules with \`applyBond == true\` does the losing party owe \`min(5 units, max(2 units, 5%))\` deducted from free merchant margin or recorded as FIFO debt.
    - **7-Day Backup Arbiter Fail-Safe:** Ensures no order can ever remain stuck in \`Disputed\`.
 
-## 4. Swap & Cross-Chain Bridge
+## 4. Swap, Bridge & In-Chat AI Assistant
 
-- **Swap (\`https://app.onpeer.xyz/swap\`):** Uses \`@circle-fin/app-kit\` (\`SwapKit\`) to quote and swap among \`USDC\`, \`EURC\`, \`cirBTC\`, and \`WETH\` on Arc Testnet with configurable slippage protection.
-- **Bridge (\`https://app.onpeer.xyz/bridge\`):**
-  - \`USDC\`: Circle CCTP v2 burn-and-mint with automatic Forwarding Service across Arc, Ethereum Sepolia, Base Sepolia, Arbitrum Sepolia, OP Sepolia, Polygon Amoy, and Avalanche Fuji.
-  - \`EURC\`, \`cirBTC\`, \`WETH\` (\`wETH\`): Circle CCTPx cross-chain token bridging with \`FAST\` and \`SLOW\` transfer speed selection and live step progress (\`approve -> transfer -> fetchAttestation -> forward\`).
+- **Swap (\`https://app.onpeer.xyz/swap\`):** Instant \`USDC\` ↔ \`EURC\` swaps on Arc Mainnet with live quotes, slippage controls, and automatic 1.00 USDC native gas reserve.
+- **Bridge (\`https://app.onpeer.xyz/bridge\`):** Native \`USDC\` via Circle CCTP v2 (with automatic Forwarding Service across Arc, Ethereum, Base, Arbitrum, Optimism, Polygon, and Avalanche) and \`EURC\` via Circle CCTPx.
+- **AI Assistant (\`https://app.onpeer.xyz/assistant\`):** Non-custodial in-chat execution for P2P trading, ad posting, Mini Order Card settlement, merchant margin, KYC, P&L statements, swaps, and bridges.
 `
 
 export function handleSeoFileRequest(url: URL): Response | null {
