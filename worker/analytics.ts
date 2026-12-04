@@ -1,3 +1,5 @@
+import { erc20Abi, parseEventLogs, type Hash } from 'viem'
+import { createArcPublicClient, getConfiguredEscrows } from './chain'
 import { sealText } from './crypto'
 import { checkRateLimit, type Queryable } from './db'
 import { clientIp, json, normalizeWallet, readJsonBody, textField, type Env } from './env'
@@ -115,9 +117,56 @@ export async function handlePublicAnalyticsRoutes(
   return json(200, { ok: true })
 }
 
+async function backfillMissingP2pReleaseVolumes(db: Queryable, env: Env): Promise<void> {
+  const { rows } = await db.query<{ id: number; tx_hash: string }>(
+    `SELECT id, tx_hash
+     FROM public.analytics_txs
+     WHERE kind = 'p2p'
+       AND status = 'success'
+       AND action IN ('release', 'resolveBuyer')
+       AND amount_usd = 0
+       AND tx_hash IS NOT NULL
+     ORDER BY created_at DESC
+     LIMIT 20`,
+  )
+  if (rows.length === 0) return
+
+  const client = createArcPublicClient(env)
+  const escrowSet = new Set(getConfiguredEscrows(env).map((e) => e.address.toLowerCase()))
+
+  await Promise.allSettled(
+    rows.map(async (row) => {
+      if (!TX_HASH_RE.test(row.tx_hash)) return
+      const receipt = await client.getTransactionReceipt({ hash: row.tx_hash as Hash })
+      const logs = parseEventLogs({
+        abi: erc20Abi,
+        eventName: 'Transfer',
+        logs: receipt.logs,
+        strict: false,
+      })
+      let total = 0n
+      for (const log of logs) {
+        const from = log.args.from?.toLowerCase()
+        const value = log.args.value
+        if (from && escrowSet.has(from) && typeof value === 'bigint' && value > 0n) {
+          total += value
+        }
+      }
+      const amountUsd = Number(total) / 1e6
+      if (amountUsd > 0) {
+        await db.query(`UPDATE public.analytics_txs SET amount_usd = $1 WHERE id = $2`, [
+          amountUsd,
+          row.id,
+        ])
+      }
+    }),
+  )
+}
+
 export async function handleAdminAnalyticsQuery(
   req: Request,
   db: Queryable,
+  env?: Env,
 ): Promise<Response> {
   const url = new URL(req.url)
   const rawRange = (url.searchParams.get('range') ?? '30d').toLowerCase()
@@ -127,6 +176,10 @@ export async function handleAdminAnalyticsQuery(
   const days =
     rawRange === '7d' ? 7 : rawRange === '90d' ? 90 : rawRange === 'all' ? 3650 : 30
   const seriesDays = Math.min(days, 90)
+
+  if (env) {
+    await backfillMissingP2pReleaseVolumes(db, env).catch(() => {})
+  }
 
   try {
     const [

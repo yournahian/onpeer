@@ -910,7 +910,7 @@ async function handleApi(
       }
 
       if (req.method === 'GET' && path === '/admin/analytics') {
-        return await runDb(env, (db) => handleAdminAnalyticsQuery(req, db))
+        return await runDb(env, (db) => handleAdminAnalyticsQuery(req, db, env))
       }
 
       if (req.method === 'GET' && path === '/admin/users') {

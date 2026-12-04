@@ -1,7 +1,7 @@
 import { createElement, useCallback, useState } from 'react'
 import { useAccount, usePublicClient, useSwitchChain, useWriteContract } from 'wagmi'
 import { useQueryClient } from '@tanstack/react-query'
-import { erc20Abi, type Hash, type TransactionReceipt } from 'viem'
+import { erc20Abi, parseEventLogs, type Hash, type TransactionReceipt } from 'viem'
 import { toast } from 'sonner'
 import { buildTxExplorerUrl } from '@/onchain-facts'
 import { feeUsdFromReceipt, trackTx } from '@/lib/analytics'
@@ -9,6 +9,39 @@ import { CHAIN_ID, getEscrowConfig, parseTxError, type P2pAsset } from '@/lib/p2
 import { isTelegramMiniApp, openExternalUrl } from '@/lib/telegram'
 import { getSavedTelegramWalletLaunchUrl } from '@/components/TelegramWalletModal'
 import { useP2pAsset } from '@/hooks/useEscrow'
+
+const P2P_VOLUME_ACTIONS = new Set(['release', 'resolveBuyer'])
+
+function settledAmountFromReceipt(
+  receipt: TransactionReceipt,
+  action: string,
+  tokenAddress: `0x${string}`,
+  escrowAddress: `0x${string}`,
+): number {
+  if (!P2P_VOLUME_ACTIONS.has(action)) return 0
+  try {
+    const logs = parseEventLogs({
+      abi: erc20Abi,
+      eventName: 'Transfer',
+      logs: receipt.logs,
+      strict: false,
+    })
+    const tokenLc = tokenAddress.toLowerCase()
+    const escrowLc = escrowAddress.toLowerCase()
+    let total = 0n
+    for (const log of logs) {
+      if (log.address.toLowerCase() !== tokenLc) continue
+      const from = log.args.from?.toLowerCase()
+      const value = log.args.value
+      if (from === escrowLc && typeof value === 'bigint' && value > 0n) {
+        total += value
+      }
+    }
+    return Number(total) / 1e6
+  } catch {
+    return 0
+  }
+}
 
 /**
  * Runs one onchain write: switches chain if needed, waits for the real receipt,
@@ -62,11 +95,13 @@ export function useTx(assetOverride?: P2pAsset) {
           return null
         }
         if (address) {
+          const amountUsd = settledAmountFromReceipt(receipt, key, cfg.tokenAddress, cfg.escrowAddress)
           trackTx({
             kind: 'p2p',
             action: key,
             wallet: address,
             token: cfg.asset,
+            amountUsd,
             networkFeeUsd: feeUsd,
             status: 'success',
             txHash: hash,
@@ -106,7 +141,7 @@ export function useTx(assetOverride?: P2pAsset) {
         setPendingKey(null)
       }
     },
-    [address, cfg.asset, chainId, switchChainAsync, publicClient, queryClient],
+    [address, cfg.asset, cfg.escrowAddress, cfg.tokenAddress, chainId, switchChainAsync, publicClient, queryClient],
   )
 
   const run = useCallback(
