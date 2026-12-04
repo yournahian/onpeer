@@ -117,22 +117,30 @@ export async function handlePublicAnalyticsRoutes(
   return json(200, { ok: true })
 }
 
+const ARC_USDC_ERC20_ADDRESS = '0x3600000000000000000000000000000000000000'
+const ARC_MAINNET_EURC_ADDRESS = '0xbef5f6d51cb62b58e6a8f77868681825c6fe21c1'
+
 async function backfillMissingP2pReleaseVolumes(db: Queryable, env: Env): Promise<void> {
   const { rows } = await db.query<{ id: number; tx_hash: string }>(
     `SELECT id, tx_hash
      FROM public.analytics_txs
      WHERE kind = 'p2p'
        AND status = 'success'
-       AND action IN ('release', 'resolveBuyer')
-       AND amount_usd = 0
+       AND action IN ('release', 'settleRelease', 'resolveBuyer')
+       AND (amount_usd = 0 OR amount_usd >= 1000000000)
        AND tx_hash IS NOT NULL
      ORDER BY created_at DESC
-     LIMIT 20`,
+     LIMIT 30`,
   )
   if (rows.length === 0) return
 
   const client = createArcPublicClient(env)
   const escrowSet = new Set(getConfiguredEscrows(env).map((e) => e.address.toLowerCase()))
+  // Strictly match 6-decimal ERC-20 token contracts only (ignore Arc's 18-decimal native coin Transfer log)
+  const tokenSet = new Set<string>([ARC_USDC_ERC20_ADDRESS, ARC_MAINNET_EURC_ADDRESS])
+  if (env.VITE_ARC_TESTNET_EURC_ADDRESS) {
+    tokenSet.add(env.VITE_ARC_TESTNET_EURC_ADDRESS.trim().toLowerCase())
+  }
 
   await Promise.allSettled(
     rows.map(async (row) => {
@@ -146,6 +154,7 @@ async function backfillMissingP2pReleaseVolumes(db: Queryable, env: Env): Promis
       })
       let total = 0n
       for (const log of logs) {
+        if (!tokenSet.has(log.address.toLowerCase())) continue
         const from = log.args.from?.toLowerCase()
         const value = log.args.value
         if (from && escrowSet.has(from) && typeof value === 'bigint' && value > 0n) {
@@ -153,7 +162,7 @@ async function backfillMissingP2pReleaseVolumes(db: Queryable, env: Env): Promis
         }
       }
       const amountUsd = Number(total) / 1e6
-      if (amountUsd > 0) {
+      if (amountUsd > 0 && amountUsd < 1_000_000_000) {
         await db.query(`UPDATE public.analytics_txs SET amount_usd = $1 WHERE id = $2`, [
           amountUsd,
           row.id,

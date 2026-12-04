@@ -10,7 +10,7 @@ import { isTelegramMiniApp, openExternalUrl } from '@/lib/telegram'
 import { getSavedTelegramWalletLaunchUrl } from '@/components/TelegramWalletModal'
 import { useP2pAsset } from '@/hooks/useEscrow'
 
-const P2P_VOLUME_ACTIONS = new Set(['release', 'resolveBuyer'])
+const P2P_VOLUME_ACTIONS = new Set(['release', 'settleRelease', 'resolveBuyer'])
 
 function settledAmountFromReceipt(
   receipt: TransactionReceipt,
