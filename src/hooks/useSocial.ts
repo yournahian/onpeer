@@ -119,9 +119,16 @@ export function computeTraderOrderMetrics(
     if (!isBuyer && !isSeller) continue
 
     const createdSec = Number(o.createdAt)
-    const isCompleted = o.status === STATUS.COMPLETED || o.status === STATUS.RESOLVED_BUYER
+    const isCompleted =
+      o.status === STATUS.COMPLETED ||
+      o.status === STATUS.RESOLVED_BUYER ||
+      o.status === STATUS.SETTLED
+    const isFinalized =
+      isCompleted ||
+      o.status === STATUS.CANCELLED ||
+      o.status === STATUS.RESOLVED_SELLER
     const usdcEquiv = o.asset === 'USDC' || o.asset === 'EURC' ? o.amount : 0n
-    if (createdSec >= cutoff30d) {
+    if (createdSec >= cutoff30d && isFinalized) {
       created30d++
       if (isCompleted) {
         completed30d++
@@ -156,7 +163,7 @@ export function computeTraderOrderMetrics(
   let completion30dPct = '100.00%'
   if (created30d > 0) {
     completion30dPct = `${((completed30d / created30d) * 100).toFixed(2)}%`
-  } else if (onchainCreated && onchainCreated > 0 && onchainCompleted !== undefined) {
+  } else if (onchainCreated && onchainCreated > 0 && onchainCompleted !== undefined && orders.length === 0) {
     completion30dPct = `${((onchainCompleted / onchainCreated) * 100).toFixed(2)}%`
   }
 
@@ -167,7 +174,7 @@ export function computeTraderOrderMetrics(
     earliestSec !== null ? Math.max(0, Math.floor((nowSec - earliestSec) / 86_400)) : null
 
   return {
-    trades30d: completed30d || allCompleted,
+    trades30d: completed30d,
     completion30dPct,
     avgReleaseMin,
     avgPayMin,

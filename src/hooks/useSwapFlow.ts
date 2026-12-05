@@ -4,6 +4,7 @@ import { erc20Abi, type Address } from 'viem'
 import type { SwapEstimate } from '@circle-fin/app-kit'
 import { buildTxExplorerUrl, getUsdc } from '@/onchain-facts'
 import { formatUnitsExact, parseUnitsExact } from '@/onchain-money'
+import { feeUsdFromReceipt, trackTx } from '@/lib/analytics'
 import { appKit, adapterFromConnector, kitErrorMessage } from '@/lib/appkit'
 import {
   AchSwapError,
@@ -209,8 +210,26 @@ export function useSwapFlow({
           gas: built.tx.gas ? BigInt(built.tx.gas) : undefined,
           chainId: ACTIVE_CHAIN_ID,
         })
-        if (client) await client.waitForTransactionReceipt({ hash: txHash })
+        const receipt = client ? await client.waitForTransactionReceipt({ hash: txHash }) : null
         const formattedOut = formatUnitsExact(BigInt(built.amountOut), decimalsOut)
+        const estUsd =
+          tokenIn === 'USDC' || tokenIn === 'EURC'
+            ? Number(amount)
+            : tokenOut === 'USDC' || tokenOut === 'EURC'
+              ? Number(formattedOut)
+              : Number(amount)
+        if (address) {
+          trackTx({
+            kind: 'swap',
+            action: `${tokenIn}->${tokenOut}`,
+            wallet: address,
+            token: tokenIn,
+            amountUsd: Number.isFinite(estUsd) ? estUsd : 0,
+            networkFeeUsd: feeUsdFromReceipt(receipt),
+            status: receipt && receipt.status !== 'success' ? 'failed' : 'success',
+            txHash,
+          })
+        }
         const info = {
           amountOut: formattedOut,
           explorerUrl: buildTxExplorerUrl(ACTIVE_CHAIN_ID, txHash),

@@ -208,7 +208,7 @@ export function P2pPostAdCard({
     }
     if (buyAdBlocked) {
       toast.error(
-        `Buy ads require Merchant Margin >= ${formatUsdcAmount(merchantMarginFor(asset), undefined, asset)} ${asset} or ${BUY_AD_MIN_COMPLETED}+ completed trades.`,
+        `Buy ads require Merchant Margin >= ${formatUsdcAmount(merchantMarginFor(asset), undefined, asset)} ${asset} or ${BUY_AD_MIN_COMPLETED}+ qualifying trades (>= 10 ${asset} each with different counterparties; you have ${account.ordersCompleted}).`,
       )
       return
     }
@@ -449,7 +449,7 @@ export function P2pPostAdCard({
       )}
       {buyAdBlocked && (
         <p className="text-[11px]" style={{ color: 'var(--danger)' }}>
-          Buy ads require Merchant Margin or {BUY_AD_MIN_COMPLETED}+ completed trades.
+          Buy ads require Merchant Margin or {BUY_AD_MIN_COMPLETED}+ qualifying trades (unique counterparties).
         </p>
       )}
       {insufficientBalance && (

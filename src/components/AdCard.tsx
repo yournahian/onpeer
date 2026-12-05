@@ -39,7 +39,7 @@ export function AdCard({
   onSelectAd: (ad: AdWithId) => void
   onOpenTrader?: (wallet: string) => void
 }) {
-  const displayTrades = makerMetrics ? makerMetrics.trades30d : (account?.ordersCompleted ?? 0)
+  const displayTrades = makerMetrics ? makerMetrics.allCompleted : (account?.ordersCompleted ?? 0)
   const completionPct = makerMetrics
     ? makerMetrics.completion30dPct.replace(/%$/, '')
     : account && account.ordersCreated > 0

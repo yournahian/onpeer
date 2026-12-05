@@ -6,6 +6,7 @@ import { erc20Abi, type Address } from 'viem'
 import type { BridgeEstimateResult, BridgeResult } from '@circle-fin/app-kit'
 import { AlertTriangle, ArrowDownUp, Check, ChevronDown, ExternalLink, Info, Loader2, X } from 'lucide-react'
 import { formatUnitsExact, parseUnitsExact } from '@/onchain-money'
+import { trackTx } from '@/lib/analytics'
 import { appKit, adapterFromConnector, kitErrorMessage } from '@/lib/appkit'
 import { ARC_KIT_CHAIN, IS_TESTNET } from '@/lib/network'
 import {
@@ -285,6 +286,20 @@ export default function BridgePage() {
     const next: Record<string, StepState> = {}
     for (const s of res.steps) next[s.name] = s.state === 'success' ? 'done' : s.state === 'error' ? 'error' : 'idle'
     setSteps(next)
+    if (address) {
+      const burnStep = res.steps.find((s) => s.name === 'burn' && s.txHash) ?? [...res.steps].reverse().find((s) => s.txHash)
+      const estUsd = token === 'USDC' || token === 'EURC' ? Number(amount) || 0 : 0
+      trackTx({
+        kind: 'bridge',
+        action: `${from.label}->${to.label}`,
+        wallet: address,
+        chain: from.label,
+        token,
+        amountUsd: Number.isFinite(estUsd) ? estUsd : 0,
+        status: res.state === 'success' ? 'success' : 'failed',
+        txHash: burnStep?.txHash,
+      })
+    }
     if (res.state === 'success') {
       setAmount('')
       setQuote(null)

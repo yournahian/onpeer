@@ -272,7 +272,7 @@ function useOrderFormState(ad: AdWithId, initialUsdc?: string) {
   else if (openCount >= MAX_OPEN_ORDERS)
     problem = `You already have ${MAX_OPEN_ORDERS} open orders. Complete or cancel one first.`
   else if (account && account.ordersCompleted < ad.minTakerCompleted)
-    problem = `Advertiser requires ${ad.minTakerCompleted}+ completed trades (you have ${account.ordersCompleted}).`
+    problem = `Advertiser requires ${ad.minTakerCompleted}+ qualifying trades (>= 10 ${asset} each with different counterparties; you have ${account.ordersCompleted}).`
   if (!problem && blocked) problem = blocked
 
   const sellerInputsReady = isSealedBuyAd

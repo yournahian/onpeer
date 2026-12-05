@@ -232,11 +232,11 @@ export function Market({
     return [...list].sort((a, b) => {
       if (filterState.sortBy === 'trades') {
         const ta =
-          makerMetrics.get(a.maker.toLowerCase())?.trades30d ??
+          makerMetrics.get(a.maker.toLowerCase())?.allCompleted ??
           accounts.get(a.maker.toLowerCase())?.ordersCompleted ??
           0
         const tb =
-          makerMetrics.get(b.maker.toLowerCase())?.trades30d ??
+          makerMetrics.get(b.maker.toLowerCase())?.allCompleted ??
           accounts.get(b.maker.toLowerCase())?.ordersCompleted ??
           0
         if (tb !== ta) return tb - ta

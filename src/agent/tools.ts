@@ -204,8 +204,8 @@ async function searchAds(args: Record<string, unknown>, ctx: ToolContext): Promi
         advertiser: shortAddr(ad.maker),
         merchant: ad.merchantAd,
         kyc_verified: kycVerified,
-        advertiser_completed_trades: makerAcc?.ordersCompleted ?? null,
-        requires_taker_trades: ad.minTakerCompleted,
+        advertiser_qualifying_trades: makerAcc?.ordersCompleted ?? null,
+        requires_taker_qualifying_trades: ad.minTakerCompleted,
       })),
     },
   }
@@ -260,7 +260,7 @@ async function walletSummary(ctx: ToolContext): Promise<ToolOutcome> {
         ? {
             p2p_tier: account.tier,
             p2p_order_cap: formatOrderCap(account.orderCap),
-            p2p_completed_trades: account.ordersCompleted,
+            p2p_qualifying_trades_unique_counterparties: account.ordersCompleted,
             p2p_is_merchant: account.merchant,
             p2p_margin_usdc: usdcText(account.margin),
             p2p_pending_withdraw_usdc: usdcText(account.pendingWithdrawal),

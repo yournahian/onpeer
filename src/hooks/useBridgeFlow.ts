@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
 import { useAccount, usePublicClient, useSwitchChain } from 'wagmi'
 import { erc20Abi, type Address } from 'viem'
+import { trackTx } from '@/lib/analytics'
 import {
   arbitrum,
   arbitrumSepolia,
@@ -257,6 +258,21 @@ export function useBridgeFlow({
       const next: Record<string, StepState> = {}
       for (const s of res.steps) next[s.name] = s.state === 'success' ? 'done' : s.state === 'error' ? 'error' : 'idle'
       setSteps(next)
+      if (address) {
+        const burnStep =
+          res.steps.find((s) => s.name === 'burn' && s.txHash) ?? [...res.steps].reverse().find((s) => s.txHash)
+        const estUsd = token === 'USDC' || token === 'EURC' ? Number(amount) || 0 : 0
+        trackTx({
+          kind: 'bridge',
+          action: `${chainLabel(from)}->${chainLabel(to)}`,
+          wallet: address,
+          chain: chainLabel(from),
+          token,
+          amountUsd: Number.isFinite(estUsd) ? estUsd : 0,
+          status: res.state === 'success' ? 'success' : 'failed',
+          txHash: burnStep?.txHash,
+        })
+      }
       if (res.state === 'success') {
         setPhase('done')
         onSettled?.(`Bridge complete: ${amount} ${token} from ${chainLabel(from)} to ${chainLabel(to)}.`)
@@ -264,7 +280,7 @@ export function useBridgeFlow({
         setPhase('failed')
       }
     },
-    [amount, from, onSettled, to, token],
+    [address, amount, from, onSettled, to, token],
   )
 
   /** Subscribes to real kit events for the duration of one call, then unsubscribes. */
