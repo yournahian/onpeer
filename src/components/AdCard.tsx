@@ -10,7 +10,7 @@ import {
   maskToMethods,
   type Country,
 } from '@/lib/p2p'
-import { traderInitial, traderLabel, type PublicTraderSummary } from '@/hooks/useSocial'
+import { traderInitial, traderLabel, type ComputedTradeMetrics, type PublicTraderSummary } from '@/hooks/useSocial'
 
 export function AdCard({
   ad,
@@ -19,6 +19,7 @@ export function AdCard({
   account,
   makerKyc,
   makerProfile,
+  makerMetrics,
   isOnline = false,
   viewerAccount,
   own,
@@ -31,14 +32,17 @@ export function AdCard({
   account: Account | undefined
   makerKyc?: KycInfo
   makerProfile?: PublicTraderSummary
+  makerMetrics?: ComputedTradeMetrics
   isOnline?: boolean
   viewerAccount?: Account
   own: boolean
   onSelectAd: (ad: AdWithId) => void
   onOpenTrader?: (wallet: string) => void
 }) {
-  const completionPct =
-    account && account.ordersCreated > 0
+  const displayTrades = makerMetrics ? makerMetrics.trades30d : (account?.ordersCompleted ?? 0)
+  const completionPct = makerMetrics
+    ? makerMetrics.completion30dPct.replace(/%$/, '')
+    : account && account.ordersCreated > 0
       ? ((account.ordersCompleted / account.ordersCreated) * 100).toFixed(2)
       : '100.00'
   const positivePct =
@@ -98,7 +102,7 @@ export function AdCard({
         {/* Row 2: Trades (Completion %) | ThumbsUp Feedback % */}
         <div className="p2p-mono mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] text-[var(--p2p-muted)]">
           <span>
-            Trade: {account ? `${account.ordersCompleted} Trades` : '0 Trades'} ({completionPct}%)
+            Trade: {displayTrades} Trades ({completionPct}%)
           </span>
           <span className="opacity-40">|</span>
           <span className="inline-flex items-center gap-1">
@@ -242,7 +246,7 @@ export function AdCard({
                 )}
               </div>
               <div className="p2p-mono mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[var(--p2p-muted)]">
-                <span>{account ? `${account.ordersCompleted} orders` : '0 orders'}</span>
+                <span>{displayTrades} orders</span>
                 <span className="opacity-40">|</span>
                 <span>{completionPct}% completion</span>
               </div>

@@ -36,10 +36,12 @@ import { AdCard } from '@/components/AdCard'
 import { MarketFilterSheet } from '@/components/MarketFilterSheet'
 import { TradePopupModal } from '@/components/TradeSheet'
 import {
+  computeTraderOrderMetrics,
   loadSavedP2pFilter,
   persistP2pFilter,
   useMyRelations,
   useTraderProfiles,
+  type ComputedTradeMetrics,
   type SavedP2pFilterState,
 } from '@/hooks/useSocial'
 import { useOnlineStatus } from '@/hooks/usePresence'
@@ -165,6 +167,19 @@ export function Market({
   const traderProfiles = useTraderProfiles(makerAddresses)
   const onlineMap = useOnlineStatus(makerAddresses)
 
+  const makerMetrics = useMemo(() => {
+    const map = new Map<string, ComputedTradeMetrics>()
+    const seen = new Set<string>()
+    for (const addr of makerAddresses) {
+      const key = addr.toLowerCase()
+      if (seen.has(key)) continue
+      seen.add(key)
+      const acc = accounts.get(key)
+      map.set(key, computeTraderOrderMetrics(key, orders, now, acc?.ordersCompleted, acc?.ordersCreated))
+    }
+    return map
+  }, [makerAddresses, orders, now, accounts])
+
   const fiatFilter = parseFiatFilter(amount)
   const userCap = viewerAccount ? viewerAccount.orderCap : tier0CapFor(activeAsset)
   const viewerCompleted = viewerAccount ? viewerAccount.ordersCompleted : 0
@@ -216,14 +231,20 @@ export function Market({
 
     return [...list].sort((a, b) => {
       if (filterState.sortBy === 'trades') {
-        const ta = accounts.get(a.maker.toLowerCase())?.ordersCompleted ?? 0
-        const tb = accounts.get(b.maker.toLowerCase())?.ordersCompleted ?? 0
+        const ta =
+          makerMetrics.get(a.maker.toLowerCase())?.trades30d ??
+          accounts.get(a.maker.toLowerCase())?.ordersCompleted ??
+          0
+        const tb =
+          makerMetrics.get(b.maker.toLowerCase())?.trades30d ??
+          accounts.get(b.maker.toLowerCase())?.ordersCompleted ??
+          0
         if (tb !== ta) return tb - ta
       } else if (filterState.sortBy === 'completion') {
-        const accA = accounts.get(a.maker.toLowerCase())
-        const accB = accounts.get(b.maker.toLowerCase())
-        const ca = accA && accA.ordersCreated > 0 ? accA.ordersCompleted / accA.ordersCreated : 1
-        const cb = accB && accB.ordersCreated > 0 ? accB.ordersCompleted / accB.ordersCreated : 1
+        const ma = makerMetrics.get(a.maker.toLowerCase())
+        const mb = makerMetrics.get(b.maker.toLowerCase())
+        const ca = ma ? parseFloat(ma.completion30dPct) : 100
+        const cb = mb ? parseFloat(mb.completion30dPct) : 100
         if (cb !== ca) return cb - ca
       }
       return activeMode === 'buy' ? Number(a.priceE6 - b.priceE6) : Number(b.priceE6 - a.priceE6)
@@ -235,6 +256,7 @@ export function Market({
     filterState,
     verifications,
     traderProfiles,
+    makerMetrics,
     tradedCounterparties,
     followingSet,
     viewerCompleted,
@@ -819,6 +841,7 @@ export function Market({
                 account={accounts.get(ad.maker.toLowerCase())}
                 makerKyc={verifications.get(ad.maker.toLowerCase())}
                 makerProfile={traderProfiles.get(ad.maker.toLowerCase())}
+                makerMetrics={makerMetrics.get(ad.maker.toLowerCase())}
                 isOnline={onlineMap.get(ad.maker.toLowerCase()) ?? false}
                 viewerAccount={viewerAccount}
                 own={sameAddr(ad.maker, address)}
@@ -847,6 +870,7 @@ export function Market({
                   account={accounts.get(ad.maker.toLowerCase())}
                   makerKyc={verifications.get(ad.maker.toLowerCase())}
                   makerProfile={traderProfiles.get(ad.maker.toLowerCase())}
+                  makerMetrics={makerMetrics.get(ad.maker.toLowerCase())}
                   isOnline={onlineMap.get(ad.maker.toLowerCase()) ?? false}
                   viewerAccount={viewerAccount}
                   own={sameAddr(ad.maker, address)}
